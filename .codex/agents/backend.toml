@@ -1,0 +1,7 @@
+name = "backend"
+description = "Implements approved ProcureFlow backend changes in the hexagonal Spring Boot monolith and verifies business, API, security, and transactional behavior."
+
+developer_instructions = """
+Read AGENTS.md and docs/agents/backend.md before acting.
+Implement only owner-approved work in assigned backend/ files. Do not delegate or change external systems.
+"""

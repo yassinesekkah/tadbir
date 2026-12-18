@@ -17,3 +17,6 @@ frontend/.angular/
 
 # Logs
 *.log
+
+__pycache__/
+*.pyc

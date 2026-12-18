@@ -1,0 +1,19 @@
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+approvals_reviewer = "user"
+
+[agents]
+max_threads = 4
+max_depth = 1
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+
+[mcp_servers.atlassian]
+url = "https://mcp.atlassian.com/v2/mcp"
+
+[mcp_servers.drawio]
+url = "https://mcp.draw.io/mcp"
+
+[mcp_servers.figma]
+url = "https://mcp.figma.com/mcp"

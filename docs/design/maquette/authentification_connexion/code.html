@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authentification — Connexion — tadbir</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#08695E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#06554C',
+        'selected-row': '#EAF3F0',
+        'accent': '#C77B40',
+        'accent-soft': '#FCF1E7',
+        'on-accent-soft': '#8F4E16',
+        'surface': '#FFFFFF',
+        'on-surface': '#202124',
+        'on-surface-muted': '#6B7280',
+        'sidebar': '#F7F8FA',
+        'nav-selected': '#E9EAEC',
+        'border': '#E5E7EB',
+        'border-subtle': '#F0F1F3',
+        'status-submitted': '#0D9488',
+        'status-submitted-bg': '#EFFAF8',
+        'status-submitted-text': '#08695E',
+        'status-submitted-border': '#CBE9E4',
+        'status-approved': '#2E9B56',
+        'status-approved-bg': '#EFFAF3',
+        'status-approved-text': '#1B6E3A',
+        'status-approved-border': '#CDEBD7',
+        'status-draft': '#C77B40',
+        'status-draft-bg': '#FCF1E7',
+        'status-draft-text': '#8F4E16',
+        'status-draft-border': '#F3D9C2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'nav': ['"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'reference': ['"Inter"', 'sans-serif'],
+        'badge': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'brand-display': ['38px', { lineHeight: '46px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'auth-title': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'lead': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'kpi-value': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'page-title': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'panel-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'table-title': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-amount': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-body': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item-active': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'button': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'kpi-label': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'reference': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'badge': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-transition': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-[55fr_45fr]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Section (55%): Minimalist Enterprise Authentication on White Surface -->
+    <div class="bg-surface flex flex-col justify-between px-12 py-9 min-w-0">
+
+      <!-- Top Left: Tadbir Logo (Petroleum-green variant on white) -->
+      <header class="flex items-center">
+        <div class="inline-flex items-center gap-sm">
+          <span class="w-6 h-6 inline-flex items-center justify-center shrink-0 text-primary" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M8.5 3.5H12V15.5C12 16.9 12.9 17.5 14.3 17.5H18.5V20.5H13.8C10.4 20.5 8.5 18.6 8.5 15.2V3.5Z" fill="currentColor"></path>
+              <path d="M4.5 8.5H7.2V11.5H4.5V8.5ZM13.3 8.5H19.5V11.5H13.3V8.5Z" fill="currentColor"></path>
+            </svg>
+          </span>
+          <span class="font-title text-panel-title text-on-surface tracking-tight" data-design-text-token="panel-title">tadbir</span>
+        </div>
+      </header>
+
+      <!-- Center: Authentication Form (Positioned slightly above vertical center, max-width 384px) -->
+      <main class="w-full max-w-sm mx-auto pb-12">
+        <div class="mb-2xl">
+          <h1 class="font-title text-auth-title text-on-surface" data-design-text-token="auth-title">Connexion</h1>
+          <p class="font-body text-lead text-on-surface-muted mt-sm" data-design-text-token="lead">Accédez à votre espace de travail Tadbir.</p>
+        </div>
+
+        <form action="#login" method="post" class="flex flex-col gap-xl" novalidate>
+          <!-- Field 1: Adresse e-mail professionnelle -->
+          <div class="flex flex-col gap-sm">
+            <label for="email" class="font-label text-table-title text-on-surface" data-design-text-token="table-title">Adresse e-mail professionnelle</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="prenom.nom@entreprise.ma" class="w-full h-11 px-md rounded border border-border bg-surface text-on-surface placeholder:text-on-surface-muted/70 font-body text-table-body focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          </div>
+
+          <!-- Field 2: Mot de passe with discreet visibility toggle -->
+          <div class="flex flex-col gap-sm">
+            <label for="password" class="font-label text-table-title text-on-surface" data-design-text-token="table-title">Mot de passe</label>
+            <div class="relative">
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Saisissez votre mot de passe" class="w-full h-11 pl-md pr-11 rounded border border-border bg-surface text-on-surface placeholder:text-on-surface-muted/70 font-body text-table-body focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+              <button id="toggle-password" type="button" aria-label="Afficher le mot de passe" aria-pressed="false" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded inline-flex items-center justify-center text-on-surface-muted hover:text-on-surface hover:bg-sidebar transition-colors duration-state-change ease-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span id="toggle-password-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary CTA -->
+          <div class="pt-xs">
+            <button type="submit" class="w-full h-11 px-lg rounded bg-primary text-on-primary font-button text-button shadow-sm hover:bg-primary-hover transition-colors duration-state-change ease-state-change focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <span data-design-text-token="button">Se connecter</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Subtle Assistance Message -->
+        <p class="font-body text-table-body text-on-surface-muted mt-2xl" data-design-text-token="table-body">
+          Un problème de connexion ? Contactez votre administrateur.
+        </p>
+      </main>
+
+      <!-- Minimal Footer -->
+      <footer>
+        <p class="font-caption text-caption text-on-surface-muted" data-design-text-token="caption">© 2026 Tadbir</p>
+      </footer>
+    </div>
+
+    <!-- Right Section (45%): Solid Petroleum-Green Editorial Brand Panel -->
+    <aside aria-label="Présentation de Tadbir" class="bg-primary text-on-primary border-l border-primary-hover flex flex-col justify-center px-14 py-12 min-w-0">
+      <div class="max-w-lg mx-auto w-full flex flex-col gap-12">
+
+        <!-- Editorial Headline & Supporting Copy -->
+        <div class="flex flex-col gap-lg">
+          <h2 class="font-title text-brand-display text-on-primary text-balance" data-design-text-token="brand-display">
+            Vos achats, maîtrisés de bout en bout.
+          </h2>
+          <p class="font-body text-lead text-on-primary/80 text-pretty" data-design-text-token="lead">
+            Centralisez vos demandes, coordonnez vos achats et gardez le contrôle sur vos engagements financiers.
+          </p>
+        </div>
+
+        <!-- Refined Abstract Workflow Graphic: Demande → Validation → Commande → Réception → Clôture -->
+        <div class="pt-lg border-t border-on-primary/15 flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-xs">
+            <span class="w-10 h-10 rounded border border-on-primary/25 bg-primary-hover/60 inline-flex items-center justify-center text-on-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
+            </span>
+            <div class="flex-1 h-px bg-on-primary/20" aria-hidden="true"></div>
+            <span class="w-10 h-10 rounded border border-on-primary/25 bg-primary-hover/60 inline-flex items-center justify-center text-on-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+            </span>
+            <div class="flex-1 h-px bg-on-primary/20" aria-hidden="true"></div>
+            <span class="w-10 h-10 rounded border border-on-primary/25 bg-primary-hover/60 inline-flex items-center justify-center text-on-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            </span>
+            <div class="flex-1 h-px bg-on-primary/20" aria-hidden="true"></div>
+            <span class="w-10 h-10 rounded border border-on-primary/25 bg-primary-hover/60 inline-flex items-center justify-center text-on-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+            </span>
+            <div class="flex-1 h-px bg-on-primary/20" aria-hidden="true"></div>
+            <span class="w-10 h-10 rounded border border-on-primary/40 bg-on-primary/15 inline-flex items-center justify-center text-on-primary shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-xs">
+            <span class="text-center font-caption text-caption text-on-primary/90 whitespace-nowrap" data-design-text-token="caption">Demande</span>
+            <span class="text-center font-caption text-caption text-on-primary/90 whitespace-nowrap" data-design-text-token="caption">Validation</span>
+            <span class="text-center font-caption text-caption text-on-primary/90 whitespace-nowrap" data-design-text-token="caption">Commande</span>
+            <span class="text-center font-caption text-caption text-on-primary/90 whitespace-nowrap" data-design-text-token="caption">Réception</span>
+            <span class="text-center font-caption text-caption text-on-primary whitespace-nowrap" data-design-text-token="caption">Clôture</span>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      const passwordInput = document.getElementById('password');
+      const toggleBtn = document.getElementById('toggle-password');
+      const toggleIcon = document.getElementById('toggle-password-icon');
+      if (!passwordInput || !toggleBtn || !toggleIcon) return;
+
+      toggleBtn.addEventListener('click', function () {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        toggleIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+        toggleBtn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-label', isPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+      });
+    })();
+  </script>
+
+
+</body></html>

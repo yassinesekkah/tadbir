@@ -1,0 +1,662 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buyer — Gestion des fournisseurs — tadbir</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#08695E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#06554C',
+        'selected-row': '#EAF3F0',
+        'accent': '#C77B40',
+        'accent-soft': '#FCF1E7',
+        'on-accent-soft': '#8F4E16',
+        'surface': '#FFFFFF',
+        'on-surface': '#202124',
+        'on-surface-muted': '#6B7280',
+        'sidebar': '#F7F8FA',
+        'nav-selected': '#E9EAEC',
+        'border': '#E5E7EB',
+        'border-subtle': '#F0F1F3',
+        'status-submitted': '#0D9488',
+        'status-submitted-bg': '#EFFAF8',
+        'status-submitted-text': '#08695E',
+        'status-submitted-border': '#CBE9E4',
+        'status-approved': '#2E9B56',
+        'status-approved-bg': '#EFFAF3',
+        'status-approved-text': '#1B6E3A',
+        'status-approved-border': '#CDEBD7',
+        'status-draft': '#C77B40',
+        'status-draft-bg': '#FCF1E7',
+        'status-draft-text': '#8F4E16',
+        'status-draft-border': '#F3D9C2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'nav': ['"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'reference': ['"Inter"', 'sans-serif'],
+        'badge': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'brand-display': ['38px', { lineHeight: '46px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'auth-title': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'lead': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'kpi-value': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'page-title': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'panel-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'table-title': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-amount': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-body': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item-active': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'button': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'kpi-label': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'reference': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'badge': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-transition': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-sidebar text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-sidebar" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Modern Top Navigation Shell: 56px Petroleum Green (Buyer — Fournisseurs active) -->
+    <header class="h-14 shrink-0 bg-primary text-on-primary px-xl flex items-center justify-between gap-xl border-b border-primary-hover">
+      <!-- Left: Custom Brand Mark / Static Company Name -->
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="flex items-center gap-sm">
+          <span class="w-7 h-7 inline-flex items-center justify-center shrink-0 text-on-primary" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M8.5 3.5H12V15.5C12 16.9 12.9 17.5 14.3 17.5H18.5V20.5H13.8C10.4 20.5 8.5 18.6 8.5 15.2V3.5Z" fill="currentColor"></path>
+              <path d="M4.5 8.5H7.2V11.5H4.5V8.5ZM13.3 8.5H19.5V11.5H13.3V8.5Z" fill="currentColor"></path>
+            </svg>
+          </span>
+          <span class="font-title text-panel-title text-on-primary tracking-tight" data-design-text-token="panel-title">tadbir</span>
+        </div>
+        <span class="text-on-primary/40 font-body text-panel-title select-none px-0.5" aria-hidden="true">/</span>
+        <div class="inline-flex items-center gap-xs px-sm py-1.5 text-on-primary font-nav text-nav-item-active whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">domain</span>
+          <span data-design-text-token="nav-item-active">Groupe Atlas</span>
+        </div>
+      </div>
+
+      <!-- Center: Buyer Navigation Menu (Fournisseurs active, No Budgets) -->
+      <nav aria-label="Navigation principale" class="flex items-center gap-xs">
+        <a href="#tableau-de-bord" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">space_dashboard</span>
+          <span data-design-text-token="nav-item">Tableau de bord</span>
+        </a>
+        <a href="#demandes-achat" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="nav-item">Demandes d’achat</span>
+          <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-accent-soft text-on-accent-soft font-badge text-badge tabular-nums" data-design-text-token="badge">6</span>
+        </a>
+        <a href="#commandes" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="nav-item">Commandes</span>
+        </a>
+        <a href="#fournisseurs" aria-current="page" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md bg-on-primary/15 border border-on-primary/20 text-on-primary font-nav text-nav-item-active shadow-sm whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary" aria-hidden="true">storefront</span>
+          <span data-design-text-token="nav-item-active">Fournisseurs</span>
+        </a>
+      </nav>
+
+      <!-- Right: Compact ⌘K + Utilities + Buyer Profile -->
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" aria-label="Recherche rapide (⌘K)" class="inline-flex items-center gap-sm h-8 px-sm rounded-md border border-on-primary/20 bg-primary-hover/80 text-on-primary font-reference text-reference hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-primary text-on-primary border border-on-primary/25 font-caption text-caption">⌘K</kbd>
+        </button>
+        <button type="button" aria-label="Aide" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help_outline</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent ring-2 ring-primary" aria-hidden="true"></span>
+        </button>
+        <div class="h-5 w-px bg-on-primary/20 mx-xs" aria-hidden="true"></div>
+        <button type="button" class="inline-flex items-center gap-sm pl-xs pr-sm py-1 rounded-full hover:bg-on-primary/10 transition-colors duration-state-change ease-state-change">
+          <span class="w-7 h-7 rounded-full bg-surface text-primary font-nav text-nav-item-active inline-flex items-center justify-center shadow-sm" data-design-text-token="nav-item-active">SC</span>
+          <div class="text-left leading-tight">
+            <div class="font-nav text-nav-item-active text-on-primary whitespace-nowrap" data-design-text-token="nav-item-active">Salma Chraibi</div>
+            <div class="font-caption text-caption text-on-primary/90 whitespace-nowrap" data-design-text-token="caption">Buyer — Achats &amp; Approvisionnements</div>
+          </div>
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Header & Primary Action -->
+    <div class="px-xl pt-lg pb-md flex items-center justify-between gap-lg">
+      <div class="min-w-0">
+        <h1 class="font-title text-page-title text-on-surface" data-design-text-token="page-title">Fournisseurs</h1>
+        <p class="font-body text-table-body text-on-surface-muted mt-0.5" data-design-text-token="table-body">Référentiel des fournisseurs et partenaires d’achat</p>
+      </div>
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" class="inline-flex items-center gap-xs h-9 px-lg rounded-md bg-primary text-on-primary font-button text-button shadow-sm hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span data-design-text-token="button">Nouveau fournisseur</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Three Compact Summary Indicators (KPI Strip) -->
+    <section aria-label="Indicateurs du référentiel fournisseurs" class="px-xl pb-md grid grid-cols-3 gap-lg items-stretch">
+      <!-- KPI 1: Fournisseurs référencés -->
+      <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+        <span class="w-9 h-9 rounded-md bg-nav-selected text-on-surface-muted inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Fournisseurs référencés</span>
+            <span class="font-reference text-reference text-on-surface-muted whitespace-nowrap" data-design-text-token="reference">Annuaire global</span>
+          </div>
+          <div class="flex items-baseline gap-sm mt-0.5">
+            <span class="font-kpi text-kpi-value text-on-surface tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">24</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Fournisseurs actifs -->
+      <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+        <span class="w-9 h-9 rounded-md bg-status-approved-bg text-status-approved-text inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Fournisseurs actifs</span>
+            <span class="font-reference text-reference text-on-surface-muted whitespace-nowrap" data-design-text-token="reference">Sélectionnables en BC</span>
+          </div>
+          <div class="flex items-baseline gap-sm mt-0.5">
+            <span class="font-kpi text-kpi-value text-primary tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">21</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Fournisseurs inactifs -->
+      <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+        <span class="w-9 h-9 rounded-md bg-nav-selected text-on-surface-muted inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">pause_circle</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Fournisseurs inactifs</span>
+            <span class="font-reference text-reference text-on-surface-muted whitespace-nowrap" data-design-text-token="reference">Hors nouvelle commande</span>
+          </div>
+          <div class="flex items-baseline gap-sm mt-0.5">
+            <span class="font-kpi text-kpi-value text-on-surface-muted tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">3</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Directory Surface -->
+    <main class="flex-1 px-xl pb-xl min-w-0">
+      <div class="bg-surface border border-border rounded-md shadow-sm flex flex-col">
+
+        <!-- Search, Filter Tabs & Sorting Toolbar -->
+        <div class="px-lg py-md border-b border-border flex items-center justify-between gap-lg flex-wrap">
+          <!-- Left: Filter Tabs -->
+          <div role="tablist" aria-label="Filtrer par statut fournisseur" class="bg-sidebar p-1 rounded-md border border-border-subtle flex items-center gap-xs">
+            <button role="tab" id="ftab-all" aria-selected="true" class="inline-flex items-center gap-1.5 px-sm py-1 rounded bg-surface text-on-surface shadow-sm font-badge text-badge whitespace-nowrap">
+              <span>Tous</span>
+              <span class="text-on-surface-muted tabular-nums">24</span>
+            </button>
+            <button role="tab" id="ftab-active" aria-selected="false" class="inline-flex items-center gap-1.5 px-sm py-1 rounded text-on-surface-muted hover:text-on-surface font-badge text-badge whitespace-nowrap">
+              <span>Actifs</span>
+              <span class="tabular-nums">21</span>
+            </button>
+            <button role="tab" id="ftab-inactive" aria-selected="false" class="inline-flex items-center gap-1.5 px-sm py-1 rounded text-on-surface-muted hover:text-on-surface font-badge text-badge whitespace-nowrap">
+              <span>Inactifs</span>
+              <span class="tabular-nums">3</span>
+            </button>
+          </div>
+
+          <!-- Right: Search + Compact Sorting Control -->
+          <div class="flex items-center gap-sm flex-1 justify-end min-w-0">
+            <div class="relative w-80 max-w-full">
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="supplier-search" type="search" aria-label="Rechercher un fournisseur" placeholder="Rechercher par nom, référence, ICE…" class="w-full h-8 pl-8 pr-sm rounded-md border border-border bg-sidebar text-on-surface placeholder:text-on-surface-muted font-body text-table-body focus:bg-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            </div>
+
+            <div class="inline-flex items-center gap-xs shrink-0">
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">sort</span>
+              <label for="supplier-sort" class="sr-only">Trier les fournisseurs</label>
+              <select id="supplier-sort" class="h-8 pl-sm pr-8 rounded-md border border-border bg-surface text-on-surface font-body text-table-body focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <option value="name-asc">Trier : Raison sociale (A–Z)</option>
+                <option value="ref-asc">Trier : Référence</option>
+                <option value="city-asc">Trier : Ville</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-Width Supplier Data Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="bg-sidebar border-b border-border text-on-surface-muted">
+                <th scope="col" class="py-sm px-lg font-label text-table-header whitespace-nowrap">Référence</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header">Raison sociale</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header whitespace-nowrap">ICE</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header">Contact</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header whitespace-nowrap">Téléphone</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header">Ville</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header">Statut</th>
+                <th scope="col" class="py-sm px-lg font-label text-table-header text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="supplier-tbody" class="divide-y divide-border-subtle">
+              <!-- Row 1: Dell Technologies Maroc -->
+              <tr data-status="Actif" data-ref="FRN-001" data-name="Dell Technologies Maroc" data-ice="001548923000041" data-city="Casablanca" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change cursor-pointer">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">FRN-001</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Dell Technologies Maroc</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">001548923000041</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Mehdi Benjelloun</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">+212 5 22 48 19 00</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Casablanca</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">Actif</span>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Dell Technologies Maroc" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-40 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-accent-soft hover:bg-sidebar">Désactiver</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 2: Distributeur IT Maroc -->
+              <tr data-status="Actif" data-ref="FRN-002" data-name="Distributeur IT Maroc" data-ice="002194837000018" data-city="Rabat" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change cursor-pointer">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">FRN-002</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Distributeur IT Maroc</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">002194837000018</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Nadia El Fassi</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">+212 5 37 68 42 15</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Rabat</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">Actif</span>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Distributeur IT Maroc" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-40 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-accent-soft hover:bg-sidebar">Désactiver</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 3: MicroData Maroc -->
+              <tr data-status="Actif" data-ref="FRN-003" data-name="MicroData Maroc" data-ice="001873412000063" data-city="Casablanca" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change cursor-pointer">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">FRN-003</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">MicroData Maroc</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">001873412000063</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Tariq Alami</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">+212 5 22 95 31 40</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Casablanca</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">Actif</span>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour MicroData Maroc" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-40 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-accent-soft hover:bg-sidebar">Désactiver</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 4: Atlas Bureautique -->
+              <tr data-status="Actif" data-ref="FRN-004" data-name="Atlas Bureautique" data-ice="001629045000027" data-city="Fès" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change cursor-pointer">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">FRN-004</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Atlas Bureautique</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">001629045000027</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Kenza Berrada</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">+212 5 35 62 14 88</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Fès</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">Actif</span>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Atlas Bureautique" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-40 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-accent-soft hover:bg-sidebar">Désactiver</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 5: TechSolutions Maroc -->
+              <tr data-status="Actif" data-ref="FRN-005" data-name="TechSolutions Maroc" data-ice="002341568000052" data-city="Tanger" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change cursor-pointer">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">FRN-005</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">TechSolutions Maroc</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">002341568000052</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Omar Kettani</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">+212 5 39 34 77 20</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Tanger</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">Actif</span>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour TechSolutions Maroc" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-40 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-accent-soft hover:bg-sidebar">Désactiver</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 6: Industrie Services Maroc (Inactif) -->
+              <tr data-status="Inactif" data-ref="FRN-006" data-name="Industrie Services Maroc" data-ice="001409821000084" data-city="Meknès" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change cursor-pointer">
+                <td class="py-sm px-lg font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">FRN-006</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface-muted">Industrie Services Maroc</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">001409821000084</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted">Hassan Idrissi</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">+212 5 35 52 09 61</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted">Meknès</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-border bg-nav-selected text-on-surface font-badge text-badge">Inactif</span>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Industrie Services Maroc" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-40 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-primary hover:bg-sidebar">Réactiver</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 7: Equipements Labo Maroc -->
+              <tr data-status="Actif" data-ref="FRN-007" data-name="Equipements Labo Maroc" data-ice="001982341000019" data-city="Rabat" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change cursor-pointer">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">FRN-007</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Equipements Labo Maroc</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">001982341000019</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Sanae Chraibi</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">+212 5 37 77 83 12</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Rabat</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">Actif</span>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Equipements Labo Maroc" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-40 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-accent-soft hover:bg-sidebar">Désactiver</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 8: Réseau & Sécurité Maghreb -->
+              <tr data-status="Actif" data-ref="FRN-008" data-name="Réseau &amp; Sécurité Maghreb" data-ice="002087419000035" data-city="Casablanca" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change cursor-pointer">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">FRN-008</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Réseau &amp; Sécurité Maghreb</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">002087419000035</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Yassine Tazi</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">+212 5 22 36 54 90</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Casablanca</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">Actif</span>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Réseau &amp; Sécurité Maghreb" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-40 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-accent-soft hover:bg-sidebar">Désactiver</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 9: Imprimerie Moderne du Nord (Inactif) -->
+              <tr data-status="Inactif" data-ref="FRN-009" data-name="Imprimerie Moderne du Nord" data-ice="001756204000071" data-city="Tanger" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change cursor-pointer">
+                <td class="py-sm px-lg font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">FRN-009</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface-muted">Imprimerie Moderne du Nord</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">001756204000071</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted">Fatima Zohra Bennani</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">+212 5 39 94 28 11</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted">Tanger</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-border bg-nav-selected text-on-surface font-badge text-badge">Inactif</span>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Imprimerie Moderne du Nord" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-40 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-primary hover:bg-sidebar">Réactiver</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 10: Logistique & Mobilier Pro -->
+              <tr data-status="Actif" data-ref="FRN-010" data-name="Logistique &amp; Mobilier Pro" data-ice="002410985000046" data-city="Marrakech" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change cursor-pointer">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">FRN-010</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Logistique &amp; Mobilier Pro</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap">002410985000046</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Adil Lahlou</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">+212 5 24 43 16 75</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface">Marrakech</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">Actif</span>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Logistique &amp; Mobilier Pro" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-40 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-accent-soft hover:bg-sidebar">Désactiver</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Table Footer: Displayed Results, Page-Size Selector & Compact Pagination -->
+        <div class="px-lg py-md border-t border-border bg-sidebar/50 flex items-center justify-between gap-md flex-wrap">
+          <div class="flex items-center gap-lg">
+            <span id="table-count-label" class="font-reference text-reference text-on-surface-muted tabular-nums">Affichage de 1 à 10 sur 24 fournisseurs</span>
+            <div class="inline-flex items-center gap-xs">
+              <label for="page-size" class="font-reference text-reference text-on-surface-muted">Lignes par page</label>
+              <select id="page-size" class="h-7 pl-sm pr-8 rounded border border-border bg-surface text-on-surface font-body text-caption tabular-nums focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+          </div>
+
+          <nav aria-label="Pagination du tableau des fournisseurs" class="flex items-center gap-xs">
+            <button type="button" disabled class="inline-flex items-center gap-1 h-7 px-sm rounded border border-border bg-surface text-on-surface-muted font-body text-caption opacity-50 cursor-not-allowed">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">chevron_left</span>
+              <span>Précédent</span>
+            </button>
+            <button type="button" aria-current="page" class="w-7 h-7 rounded border border-primary bg-primary text-on-primary font-badge text-badge tabular-nums">1</button>
+            <button type="button" class="w-7 h-7 rounded border border-border bg-surface text-on-surface hover:bg-sidebar font-badge text-badge tabular-nums">2</button>
+            <button type="button" class="w-7 h-7 rounded border border-border bg-surface text-on-surface hover:bg-sidebar font-badge text-badge tabular-nums">3</button>
+            <button type="button" class="inline-flex items-center gap-1 h-7 px-sm rounded border border-border bg-surface text-on-surface hover:bg-sidebar font-body text-caption">
+              <span>Suivant</span>
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">chevron_right</span>
+            </button>
+          </nav>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tbody = document.getElementById('supplier-tbody');
+      if (!tbody) return;
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      const searchInput = document.getElementById('supplier-search');
+      const sortSelect = document.getElementById('supplier-sort');
+      const filterTabs = Array.from(document.querySelectorAll('[id^="ftab-"]'));
+      const countLabel = document.getElementById('table-count-label');
+
+      let activeTab = 'ftab-all';
+
+      function applyFilters() {
+        const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        let visibleCount = 0;
+        rows.forEach((row) => {
+          const st = row.dataset.status || '';
+          const txt = ((row.dataset.name || '') + ' ' + (row.dataset.ref || '') + ' ' + (row.dataset.ice || '') + ' ' + (row.dataset.city || '')).toLowerCase();
+          const okSearch = !q || txt.includes(q);
+          let okTab = true;
+          if (activeTab === 'ftab-active') okTab = st === 'Actif';
+          else if (activeTab === 'ftab-inactive') okTab = st === 'Inactif';
+          const show = okSearch && okTab;
+          row.hidden = !show;
+          if (show) visibleCount += 1;
+        });
+
+        if (countLabel) {
+          if (activeTab === 'ftab-all' && !q) {
+            countLabel.textContent = 'Affichage de 1 à 10 sur 24 fournisseurs';
+          } else {
+            countLabel.textContent = visibleCount + (visibleCount > 1 ? ' fournisseurs affichés' : ' fournisseur affiché');
+          }
+        }
+      }
+
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeTab = tab.id;
+          filterTabs.forEach((el) => {
+            const sel = el.id === activeTab;
+            el.setAttribute('aria-selected', sel ? 'true' : 'false');
+            el.classList.toggle('bg-surface', sel);
+            el.classList.toggle('text-on-surface', sel);
+            el.classList.toggle('shadow-sm', sel);
+            el.classList.toggle('text-on-surface-muted', !sel);
+            el.classList.toggle('hover:text-on-surface', !sel);
+          });
+          applyFilters();
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+
+      if (sortSelect) {
+        sortSelect.addEventListener('change', () => {
+          const val = sortSelect.value;
+          const sorted = [...rows].sort((a, b) => {
+            if (val === 'ref-asc') return (a.dataset.ref || '').localeCompare(b.dataset.ref || '');
+            if (val === 'city-asc') return (a.dataset.city || '').localeCompare(b.dataset.city || '');
+            return (a.dataset.name || '').localeCompare(b.dataset.name || '');
+          });
+          sorted.forEach((r) => tbody.appendChild(r));
+        });
+      }
+
+      // Three-dot contextual action menus
+      function closeAllMenus() {
+        document.querySelectorAll('.row-menu-dropdown').forEach((m) => { m.hidden = true; });
+      }
+
+      document.querySelectorAll('.row-menu-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const menu = btn.nextElementSibling;
+          const wasHidden = menu ? menu.hidden : true;
+          closeAllMenus();
+          if (menu) menu.hidden = !wasHidden;
+        });
+      });
+
+      document.addEventListener('click', closeAllMenus);
+    })();
+  </script>
+
+
+</body></html>

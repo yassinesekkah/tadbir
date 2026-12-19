@@ -1,0 +1,844 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buyer — Suivi des commandes — tadbir</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#08695E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#06554C',
+        'selected-row': '#EAF3F0',
+        'accent': '#C77B40',
+        'accent-soft': '#FCF1E7',
+        'on-accent-soft': '#8F4E16',
+        'surface': '#FFFFFF',
+        'on-surface': '#202124',
+        'on-surface-muted': '#6B7280',
+        'sidebar': '#F7F8FA',
+        'nav-selected': '#E9EAEC',
+        'border': '#E5E7EB',
+        'border-subtle': '#F0F1F3',
+        'status-submitted': '#0D9488',
+        'status-submitted-bg': '#EFFAF8',
+        'status-submitted-text': '#08695E',
+        'status-submitted-border': '#CBE9E4',
+        'status-approved': '#2E9B56',
+        'status-approved-bg': '#EFFAF3',
+        'status-approved-text': '#1B6E3A',
+        'status-approved-border': '#CDEBD7',
+        'status-draft': '#C77B40',
+        'status-draft-bg': '#FCF1E7',
+        'status-draft-text': '#8F4E16',
+        'status-draft-border': '#F3D9C2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'nav': ['"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'reference': ['"Inter"', 'sans-serif'],
+        'badge': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'brand-display': ['38px', { lineHeight: '46px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'auth-title': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'lead': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'kpi-value': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'page-title': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'panel-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'table-title': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-amount': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-body': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item-active': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'button': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'kpi-label': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'reference': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'badge': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-transition': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-sidebar text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-sidebar" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Modern Top Navigation Shell: 56px Petroleum Green (Buyer — Commandes active) -->
+    <header class="h-14 shrink-0 bg-primary text-on-primary px-xl flex items-center justify-between gap-xl border-b border-primary-hover">
+      <!-- Left: Custom Brand Mark / Static Company Name -->
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="flex items-center gap-sm">
+          <span class="w-7 h-7 inline-flex items-center justify-center shrink-0 text-on-primary" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M8.5 3.5H12V15.5C12 16.9 12.9 17.5 14.3 17.5H18.5V20.5H13.8C10.4 20.5 8.5 18.6 8.5 15.2V3.5Z" fill="currentColor"></path>
+              <path d="M4.5 8.5H7.2V11.5H4.5V8.5ZM13.3 8.5H19.5V11.5H13.3V8.5Z" fill="currentColor"></path>
+            </svg>
+          </span>
+          <span class="font-title text-panel-title text-on-primary tracking-tight" data-design-text-token="panel-title">tadbir</span>
+        </div>
+        <span class="text-on-primary/40 font-body text-panel-title select-none px-0.5" aria-hidden="true">/</span>
+        <div class="inline-flex items-center gap-xs px-sm py-1.5 text-on-primary font-nav text-nav-item-active whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">domain</span>
+          <span data-design-text-token="nav-item-active">Groupe Atlas</span>
+        </div>
+      </div>
+
+      <!-- Center: Buyer Navigation Menu (Commandes active, No Budgets) -->
+      <nav aria-label="Navigation principale" class="flex items-center gap-xs">
+        <a href="#tableau-de-bord" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">space_dashboard</span>
+          <span data-design-text-token="nav-item">Tableau de bord</span>
+        </a>
+        <a href="#demandes-achat" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="nav-item">Demandes d’achat</span>
+          <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-accent-soft text-on-accent-soft font-badge text-badge tabular-nums" data-design-text-token="badge">6</span>
+        </a>
+        <a href="#commandes" aria-current="page" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md bg-on-primary/15 border border-on-primary/20 text-on-primary font-nav text-nav-item-active shadow-sm whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="nav-item-active">Commandes</span>
+        </a>
+        <a href="#fournisseurs" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">storefront</span>
+          <span data-design-text-token="nav-item">Fournisseurs</span>
+        </a>
+      </nav>
+
+      <!-- Right: Compact ⌘K + Utilities + Buyer Profile -->
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" aria-label="Recherche rapide (⌘K)" class="inline-flex items-center gap-sm h-8 px-sm rounded-md border border-on-primary/20 bg-primary-hover/80 text-on-primary font-reference text-reference hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-primary text-on-primary border border-on-primary/25 font-caption text-caption">⌘K</kbd>
+        </button>
+        <button type="button" aria-label="Aide" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help_outline</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent ring-2 ring-primary" aria-hidden="true"></span>
+        </button>
+        <div class="h-5 w-px bg-on-primary/20 mx-xs" aria-hidden="true"></div>
+        <button type="button" class="inline-flex items-center gap-sm pl-xs pr-sm py-1 rounded-full hover:bg-on-primary/10 transition-colors duration-state-change ease-state-change">
+          <span class="w-7 h-7 rounded-full bg-surface text-primary font-nav text-nav-item-active inline-flex items-center justify-center shadow-sm" data-design-text-token="nav-item-active">SC</span>
+          <div class="text-left leading-tight">
+            <div class="font-nav text-nav-item-active text-on-primary whitespace-nowrap" data-design-text-token="nav-item-active">Salma Chraibi</div>
+            <div class="font-caption text-caption text-on-primary/90 whitespace-nowrap" data-design-text-token="caption">Buyer — Achats &amp; Approvisionnements</div>
+          </div>
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Operational Summary Bar (Aligned 400px / 1fr) -->
+    <section aria-label="Indicateurs opérationnels Commandes" class="px-xl pt-lg pb-md grid grid-cols-[400px_1fr] gap-lg items-stretch">
+      <!-- Metric 1 (400px): À transmettre -->
+      <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+        <span class="w-9 h-9 rounded-md bg-status-submitted-bg text-status-submitted-text inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">À transmettre</span>
+            <span class="font-reference text-reference text-on-surface-muted whitespace-nowrap" data-design-text-token="reference">Envoi fournisseur</span>
+          </div>
+          <div class="flex items-baseline gap-sm mt-0.5">
+            <span class="font-kpi text-kpi-value text-primary tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">3 commandes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right (1fr): Metrics 2 & 3 + Exporter -->
+      <div class="flex items-stretch justify-between gap-lg min-w-0">
+        <div class="flex-1 grid grid-cols-2 gap-lg min-w-0">
+          <!-- Metric 2: En attente de réception -->
+          <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+            <span class="w-9 h-9 rounded-md bg-nav-selected text-on-surface-muted inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">En attente de réception</span>
+                <span class="font-reference text-reference text-on-surface-muted whitespace-nowrap" data-design-text-token="reference">Livraison en cours</span>
+              </div>
+              <div class="flex items-baseline gap-sm mt-0.5">
+                <span class="font-kpi text-kpi-value text-on-surface tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">5 commandes</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metric 3: Factures à enregistrer -->
+          <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+            <span class="w-9 h-9 rounded-md bg-accent-soft text-on-accent-soft inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Factures à enregistrer</span>
+                <span class="font-reference text-reference text-on-surface-muted whitespace-nowrap" data-design-text-token="reference">Réception validée</span>
+              </div>
+              <div class="flex items-baseline gap-sm mt-0.5">
+                <span class="font-kpi text-kpi-value text-on-accent-soft tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">2 commandes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center shrink-0">
+          <button type="button" class="inline-flex items-center gap-xs h-9 px-md rounded-md border border-border bg-surface text-on-surface font-button text-button shadow-sm hover:bg-sidebar transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">ios_share</span>
+            <span data-design-text-token="button">Exporter</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Split Workspace: Liste des commandes (400px) + Order Tracking Detail (1fr) -->
+    <div class="flex-1 px-xl pb-xl grid grid-cols-[400px_1fr] gap-lg min-w-0">
+
+      <!-- Left Column: Liste des commandes -->
+      <aside class="bg-surface border border-border rounded-md shadow-sm flex flex-col min-w-0 overflow-hidden">
+        <!-- Header & Operational Filter Tabs -->
+        <div class="p-md border-b border-border bg-surface flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Liste des commandes</h2>
+            <span class="font-reference text-reference text-on-surface-muted tabular-nums" data-design-text-token="reference">10 confirmées</span>
+          </div>
+          <div role="tablist" aria-label="Filtres opérationnels des commandes" class="bg-sidebar p-1 rounded-md border border-border-subtle flex flex-wrap items-center gap-1">
+            <button role="tab" id="ctab-all" aria-selected="true" class="px-2 py-1 rounded bg-surface text-on-surface shadow-sm font-badge text-badge whitespace-nowrap">
+              Toutes
+            </button>
+            <button role="tab" id="ctab-transmit" aria-selected="false" class="px-2 py-1 rounded text-on-surface-muted font-badge text-badge hover:text-on-surface whitespace-nowrap">
+              À transmettre
+            </button>
+            <button role="tab" id="ctab-receipt" aria-selected="false" class="px-2 py-1 rounded text-on-surface-muted font-badge text-badge hover:text-on-surface whitespace-nowrap">
+              En attente de réception
+            </button>
+            <button role="tab" id="ctab-nc" aria-selected="false" class="px-2 py-1 rounded text-on-surface-muted font-badge text-badge hover:text-on-surface whitespace-nowrap">
+              Non-conformités
+            </button>
+            <button role="tab" id="ctab-invoices" aria-selected="false" class="px-2 py-1 rounded text-on-surface-muted font-badge text-badge hover:text-on-surface whitespace-nowrap">
+              Factures
+            </button>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="order-search" type="search" aria-label="Filtrer les commandes" placeholder="Filtrer par n° BC, fournisseur, objet…" class="w-full h-8 pl-8 pr-sm rounded-md border border-border bg-sidebar text-on-surface placeholder:text-on-surface-muted font-body text-table-body focus:bg-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          </div>
+        </div>
+
+        <!-- Confirmed Orders List -->
+        <div id="order-list" class="flex-1 bg-surface divide-y divide-border-subtle">
+          <!-- Row 1 (Selected): BC-2026-0018 — Confirmée — À transmettre -->
+          <button type="button" data-bc="BC-2026-0018" data-da="DA-2026-0048" data-title="Renouvellement postes d’ingénierie" data-supplier="Dell Technologies Maroc" data-confirmed-date="22 janvier 2026" data-confirmed-short="22 janv. 2026" data-total="19 800 MAD" data-requester="Karim Tazi" data-dept="Ingénierie" data-year="2026" data-filter="transmit" data-situation="Confirmée — À transmettre" data-step="2" data-line-name="Station de travail Dell Precision" data-line-qty="4" data-line-unit="Unité" data-line-unit-price="4 950 MAD" data-line-total="19 800 MAD" aria-current="true" class="w-full text-left px-lg py-md bg-selected-row border-l-2 border-l-primary flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-primary tabular-nums" data-design-text-token="reference">BC-2026-0018</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">send</span>
+                <span>À transmettre</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Renouvellement postes d’ingénierie</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">19 800 MAD</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/80 font-reference text-reference tabular-nums">
+              <span>Dell Technologies Maroc</span>
+              <span>22 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 2: BC-2026-0019 — À transmettre -->
+          <button type="button" data-bc="BC-2026-0019" data-da="DA-2026-0048" data-title="Stations d’accueil Thunderbolt" data-supplier="Distributeur IT Maroc" data-confirmed-date="22 janvier 2026" data-confirmed-short="22 janv. 2026" data-total="2 000 MAD" data-requester="Karim Tazi" data-dept="Ingénierie" data-year="2026" data-filter="transmit" data-situation="Confirmée — À transmettre" data-step="2" data-line-name="Station d’accueil Thunderbolt" data-line-qty="4" data-line-unit="Unité" data-line-unit-price="500 MAD" data-line-total="2 000 MAD" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">BC-2026-0019</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">send</span>
+                <span>À transmettre</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Stations d’accueil Thunderbolt</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">2 000 MAD</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference tabular-nums">
+              <span>Distributeur IT Maroc</span>
+              <span>22 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 3: BC-2026-0016 — En attente de réception -->
+          <button type="button" data-bc="BC-2026-0016" data-da="DA-2026-0040" data-title="Équipement réseau campus principal" data-supplier="Atlas Bureautique" data-confirmed-date="18 janvier 2026" data-confirmed-short="18 janv. 2026" data-total="38 400 MAD" data-requester="Amine Berrada" data-dept="IT &amp; Infra" data-year="2026" data-filter="receipt" data-situation="Transmise — En attente de réception" data-step="3" data-line-name="Commutateur Cisco Catalyst 24 ports" data-line-qty="4" data-line-unit="Unité" data-line-unit-price="9 600 MAD" data-line-total="38 400 MAD" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">BC-2026-0016</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border bg-nav-selected text-on-surface font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-on-surface-muted shrink-0" aria-hidden="true">local_shipping</span>
+                <span>En attente de réception</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Équipement réseau campus principal</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">38 400 MAD</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference tabular-nums">
+              <span>Atlas Bureautique</span>
+              <span>18 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 4: BC-2026-0015 — Non-conformité -->
+          <button type="button" data-bc="BC-2026-0015" data-da="DA-2026-0036" data-title="Serveurs de calcul département R&amp;D" data-supplier="MicroData Maroc" data-confirmed-date="15 janvier 2026" data-confirmed-short="15 janv. 2026" data-total="45 000 MAD" data-requester="Youssef Mansouri" data-dept="R&amp;D" data-year="2026" data-filter="nc" data-situation="Non-conformité signalée" data-step="3" data-line-name="Serveur rack bi-processeur 2U" data-line-qty="2" data-line-unit="Unité" data-line-unit-price="22 500 MAD" data-line-total="45 000 MAD" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">BC-2026-0015</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-accent/40 bg-accent-soft text-on-accent-soft font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-on-accent-soft shrink-0" aria-hidden="true">report_problem</span>
+                <span>Non-conformité</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Serveurs de calcul département R&amp;D</span>
+              <span class="font-table text-table-amount text-on-accent-soft tabular-nums shrink-0" data-design-text-token="table-amount">45 000 MAD</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference tabular-nums">
+              <span>MicroData Maroc</span>
+              <span>15 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 5: BC-2026-0014 — Facture à enregistrer -->
+          <button type="button" data-bc="BC-2026-0014" data-da="DA-2026-0035" data-title="Consommables impression grand format" data-supplier="TechSolutions Casablanca" data-confirmed-date="11 janvier 2026" data-confirmed-short="11 janv. 2026" data-total="8 900 MAD" data-requester="Karim Tazi" data-dept="Ingénierie" data-year="2026" data-filter="invoices" data-situation="Réceptionnée — Facture à enregistrer" data-step="4" data-line-name="Cartouches traceur grand format &amp; papier" data-line-qty="10" data-line-unit="Lot" data-line-unit-price="890 MAD" data-line-total="8 900 MAD" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">BC-2026-0014</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-status-approved shrink-0" aria-hidden="true">receipt</span>
+                <span>Facture à enregistrer</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Consommables impression grand format</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">8 900 MAD</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference tabular-nums">
+              <span>TechSolutions Casablanca</span>
+              <span>11 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 6: BC-2026-0012 — Facture à enregistrer -->
+          <button type="button" data-bc="BC-2026-0012" data-da="DA-2026-0031" data-title="Appareils de mesure atelier" data-supplier="Maroc Équipements Labo" data-confirmed-date="08 janvier 2026" data-confirmed-short="08 janv. 2026" data-total="14 200 MAD" data-requester="Karim Tazi" data-dept="Ingénierie" data-year="2026" data-filter="invoices" data-situation="Réceptionnée — Facture à enregistrer" data-step="4" data-line-name="Multimètre numérique de précision" data-line-qty="4" data-line-unit="Unité" data-line-unit-price="3 550 MAD" data-line-total="14 200 MAD" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">BC-2026-0012</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-status-approved shrink-0" aria-hidden="true">receipt</span>
+                <span>Facture à enregistrer</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Appareils de mesure atelier</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">14 200 MAD</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference tabular-nums">
+              <span>Maroc Équipements Labo</span>
+              <span>08 janv. 2026</span>
+            </div>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Column: Selected Purchase Order Tracking Workspace -->
+      <main class="min-w-0 bg-surface border border-border rounded-md shadow-sm overflow-hidden flex flex-col">
+        <div class="p-xl flex flex-col gap-lg flex-1">
+
+          <!-- Order Header & Context Strip -->
+          <div class="flex flex-col gap-md pb-lg border-b border-border-subtle">
+            <div class="flex items-start justify-between gap-xl">
+              <div class="min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm flex-wrap">
+                  <span class="font-reference text-reference text-on-surface-muted" data-design-text-token="reference">Commandes</span>
+                  <span class="text-on-surface-muted" aria-hidden="true">/</span>
+                  <span id="o-ref" class="font-reference text-reference text-on-surface tabular-nums" data-design-text-token="reference">BC-2026-0018</span>
+                  <span id="o-situation-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge">
+                    <span class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">send</span>
+                    <span id="o-situation-text" data-design-text-token="badge">Confirmée — À transmettre</span>
+                  </span>
+                  <span class="text-on-surface-muted" aria-hidden="true">·</span>
+                  <span id="o-confirmed-date" class="font-reference text-reference text-on-surface-muted tabular-nums" data-design-text-token="reference">Confirmée le 22 janvier 2026</span>
+                </div>
+                <h1 id="o-title" class="font-title text-page-title text-on-surface" data-design-text-token="page-title">Renouvellement postes d’ingénierie</h1>
+                <div class="flex items-center gap-sm">
+                  <span class="font-reference text-reference text-on-surface-muted" data-design-text-token="reference">Demande d’achat associée :</span>
+                  <a id="o-da-link" href="#demande-DA-2026-0048" class="inline-flex items-center gap-1 font-reference text-reference text-primary hover:text-primary-hover hover:underline tabular-nums">
+                    <span id="o-da-ref">DA-2026-0048</span>
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Total Amount Block -->
+              <div class="rounded-md border border-border-subtle bg-sidebar/60 px-lg py-sm text-right shrink-0">
+                <div class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Montant total</div>
+                <div id="o-total-amount" class="font-kpi text-kpi-value text-on-surface tabular-nums mt-0.5" data-design-text-token="kpi-value">19 800 MAD TTC</div>
+              </div>
+            </div>
+
+            <!-- 4-Column Compact Information Strip (No departmental budget) -->
+            <div class="grid grid-cols-4 gap-lg pt-xs">
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Fournisseur</div>
+                <div id="o-supplier" class="font-table text-table-title text-on-surface truncate mt-0.5" data-design-text-token="table-title">Dell Technologies Maroc</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Demandeur</div>
+                <div id="o-requester" class="font-table text-table-title text-on-surface truncate mt-0.5" data-design-text-token="table-title">Karim Tazi</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Département</div>
+                <div id="o-dept" class="font-table text-table-title text-on-surface truncate mt-0.5" data-design-text-token="table-title">Ingénierie</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Exercice budgétaire</div>
+                <div id="o-year" class="font-table text-table-title text-on-surface tabular-nums truncate mt-0.5" data-design-text-token="table-title">2026</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 1: Lignes de la commande (Read-only) -->
+          <div class="pb-lg border-b border-border-subtle">
+            <div class="flex items-center justify-between mb-sm">
+              <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Lignes de la commande</h2>
+              <span class="inline-flex items-center gap-1 font-reference text-reference text-on-surface-muted" data-design-text-token="reference">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+                <span>Contenu figé après confirmation</span>
+              </span>
+            </div>
+            <div class="border border-border rounded-md overflow-hidden">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="bg-sidebar border-b border-border text-on-surface-muted">
+                    <th scope="col" class="py-sm px-md font-label text-table-header">Désignation</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header text-right">Quantité</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header">Unité</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header text-right">Prix unitaire réel TTC</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header text-right">Total TTC</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                  <tr>
+                    <td id="o-line-name" class="py-sm px-md font-table text-table-body text-on-surface">Station de travail Dell Precision</td>
+                    <td id="o-line-qty" class="py-sm px-md font-table text-table-body text-on-surface-muted text-right tabular-nums">4</td>
+                    <td id="o-line-unit" class="py-sm px-md font-table text-table-body text-on-surface-muted">Unité</td>
+                    <td id="o-line-unit-price" class="py-sm px-md font-table text-table-body text-on-surface-muted text-right tabular-nums whitespace-nowrap">4 950 MAD</td>
+                    <td id="o-line-total" class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">19 800 MAD</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="bg-sidebar/50 border-t border-border">
+                    <td colspan="4" class="py-sm px-md text-right font-label text-table-header text-on-surface-muted">Total commande TTC</td>
+                    <td id="o-table-total" class="py-sm px-md text-right font-table text-table-amount text-on-surface tabular-nums whitespace-nowrap">19 800 MAD</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Section 2: Suivi opérationnel (Horizontal Progress Tracker + Role Responsibilities) -->
+          <div class="pb-lg border-b border-border-subtle">
+            <div class="flex items-center justify-between mb-md">
+              <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Suivi opérationnel</h2>
+              <span class="font-reference text-reference text-on-surface-muted" data-design-text-token="reference">Jalons d’exécution par rôle</span>
+            </div>
+
+            <!-- Horizontal Milestone Stepper -->
+            <div id="o-stepper" class="grid grid-cols-5 gap-sm">
+              <!-- Step 1: Confirmation -->
+              <div data-step-box="1" class="rounded-md border border-status-approved-border bg-status-approved-bg/60 px-md py-sm flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-xs">
+                  <span class="material-symbols-outlined text-[16px] text-status-approved" aria-hidden="true">check_circle</span>
+                  <span class="font-badge text-badge text-status-approved-text">Buyer</span>
+                </div>
+                <span class="font-table text-table-title text-on-surface">Confirmation</span>
+                <span class="font-caption text-caption text-status-approved-text">Terminée</span>
+              </div>
+
+              <!-- Step 2: Transmission fournisseur -->
+              <div data-step-box="2" class="rounded-md border border-primary bg-selected-row px-md py-sm flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-xs">
+                  <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">radio_button_checked</span>
+                  <span class="font-badge text-badge text-primary">Buyer</span>
+                </div>
+                <span class="font-table text-table-title text-on-surface">Transmission fournisseur</span>
+                <span class="font-caption text-caption text-primary">Action en cours</span>
+              </div>
+
+              <!-- Step 3: Réception -->
+              <div data-step-box="3" class="rounded-md border border-border-subtle bg-sidebar/60 px-md py-sm flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-xs">
+                  <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">radio_button_unchecked</span>
+                  <span class="font-badge text-badge text-on-surface-muted">Manager</span>
+                </div>
+                <span class="font-table text-table-title text-on-surface-muted">Réception</span>
+                <span class="font-caption text-caption text-on-surface-muted">En attente</span>
+              </div>
+
+              <!-- Step 4: Traitement de la facture -->
+              <div data-step-box="4" class="rounded-md border border-border-subtle bg-sidebar/60 px-md py-sm flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-xs">
+                  <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">radio_button_unchecked</span>
+                  <span class="font-badge text-badge text-on-surface-muted">Buyer · Finance</span>
+                </div>
+                <span class="font-table text-table-title text-on-surface-muted">Traitement de la facture</span>
+                <span class="font-caption text-caption text-on-surface-muted">En attente</span>
+              </div>
+
+              <!-- Step 5: Clôture financière -->
+              <div data-step-box="5" class="rounded-md border border-border-subtle bg-sidebar/60 px-md py-sm flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-xs">
+                  <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">radio_button_unchecked</span>
+                  <span class="font-badge text-badge text-on-surface-muted">Finance</span>
+                </div>
+                <span class="font-table text-table-title text-on-surface-muted">Clôture financière</span>
+                <span class="font-caption text-caption text-on-surface-muted">En attente</span>
+              </div>
+            </div>
+
+            <!-- Role Responsibilities Legend -->
+            <div class="mt-sm pt-sm flex flex-wrap items-center gap-x-xl gap-y-xs font-caption text-caption text-on-surface-muted">
+              <span><span class="font-table text-on-surface">Buyer :</span> transmission, suivi fournisseur et enregistrement facture</span>
+              <span><span class="font-table text-on-surface">Manager :</span> confirmation de réception et signalement des non-conformités</span>
+              <span><span class="font-table text-on-surface">Finance :</span> contrôle facture et clôture financière</span>
+            </div>
+          </div>
+
+          <!-- Section 3: Supporting Information Tabs -->
+          <div>
+            <div role="tablist" aria-label="Informations complémentaires de la commande" class="border-b border-border flex items-center gap-lg mb-md">
+              <button role="tab" data-detail-tab="details" aria-selected="true" class="pb-sm border-b-2 border-primary text-primary font-nav text-nav-item-active whitespace-nowrap">
+                Détails
+              </button>
+              <button role="tab" data-detail-tab="transmission" aria-selected="false" class="pb-sm border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-nav text-nav-item whitespace-nowrap">
+                Transmission
+              </button>
+              <button role="tab" data-detail-tab="reception" aria-selected="false" class="pb-sm border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-nav text-nav-item whitespace-nowrap">
+                Réception
+              </button>
+              <button role="tab" data-detail-tab="facture" aria-selected="false" class="pb-sm border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-nav text-nav-item whitespace-nowrap">
+                Facture
+              </button>
+              <button role="tab" data-detail-tab="historique" aria-selected="false" class="pb-sm border-b-2 border-transparent text-on-surface-muted hover:text-on-surface font-nav text-nav-item whitespace-nowrap">
+                Historique
+              </button>
+            </div>
+
+            <!-- Tab Panel: Détails (Active by default) -->
+            <div id="panel-details" class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+              <!-- General Order Context -->
+              <div class="rounded-md border border-border-subtle bg-sidebar/40 p-md flex flex-col gap-sm">
+                <div class="font-label text-table-header text-on-surface-muted">Informations de commande</div>
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="font-body text-table-body text-on-surface-muted">Mode de transmission</span>
+                  <span id="d-transmission-state" class="font-table text-table-body text-on-surface">En attente d’enregistrement</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="font-body text-table-body text-on-surface-muted">Lieu de livraison</span>
+                  <span class="font-table text-table-body text-on-surface">Campus Ingénierie — Casablanca</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="font-body text-table-body text-on-surface-muted">Demande d’origine</span>
+                  <span id="d-origin-da" class="font-reference text-reference text-primary tabular-nums">DA-2026-0048</span>
+                </div>
+              </div>
+
+              <!-- Small Activity History -->
+              <div class="rounded-md border border-border-subtle bg-sidebar/40 p-md flex flex-col gap-sm">
+                <div class="font-label text-table-header text-on-surface-muted">Activité récente</div>
+                <div class="flex items-start gap-sm">
+                  <span class="material-symbols-outlined text-[15px] text-status-approved mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
+                  <div class="min-w-0 flex-1">
+                    <div class="font-table text-table-body text-on-surface">Commande confirmée par Salma Chraibi.</div>
+                    <div id="d-hist-date-1" class="font-caption text-caption text-on-surface-muted tabular-nums">22 janv. 2026</div>
+                  </div>
+                </div>
+                <div class="flex items-start gap-sm">
+                  <span class="material-symbols-outlined text-[15px] text-on-surface-muted mt-0.5 shrink-0" aria-hidden="true">description</span>
+                  <div class="min-w-0 flex-1">
+                    <div id="d-hist-prep" class="font-table text-table-body text-on-surface">Commande préparée à partir de DA-2026-0048.</div>
+                    <div class="font-caption text-caption text-on-surface-muted tabular-nums">21 janv. 2026</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Panel: Transmission -->
+            <div id="panel-transmission" hidden class="rounded-md border border-border-subtle bg-sidebar/40 p-md">
+              <div class="font-table text-table-body text-on-surface-muted">Aucune transmission fournisseur enregistrée pour ce bon de commande. Utilisez « Enregistrer la transmission » après l’envoi au fournisseur.</div>
+            </div>
+
+            <!-- Tab Panel: Réception -->
+            <div id="panel-reception" hidden class="rounded-md border border-border-subtle bg-sidebar/40 p-md">
+              <div class="font-table text-table-body text-on-surface-muted">Aucun constat de réception enregistré. La confirmation de réception et le signalement des non-conformités relèvent du Manager.</div>
+            </div>
+
+            <!-- Tab Panel: Facture -->
+            <div id="panel-facture" hidden class="rounded-md border border-border-subtle bg-sidebar/40 p-md">
+              <div class="font-table text-table-body text-on-surface-muted">Aucune facture enregistrée. L’enregistrement de la facture est disponible une fois la réception confirmée par le Manager.</div>
+            </div>
+
+            <!-- Tab Panel: Historique -->
+            <div id="panel-historique" hidden class="rounded-md border border-border-subtle bg-sidebar/40 p-md flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-table text-table-body text-on-surface">Commande confirmée par Salma Chraibi.</span>
+                <span class="font-caption text-caption text-on-surface-muted tabular-nums">22 janv. 2026</span>
+              </div>
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-table text-table-body text-on-surface">Commande préparée à partir de DA-2026-0048.</span>
+                <span class="font-caption text-caption text-on-surface-muted tabular-nums">21 janv. 2026</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Fixed Bottom Action Bar -->
+        <div class="bg-sidebar/70 border-t border-border px-xl py-md flex items-center justify-between gap-md">
+          <span class="font-reference text-reference text-on-surface-muted inline-flex items-center gap-1.5 min-w-0">
+            <span id="o-footer-icon" class="material-symbols-outlined text-[15px] text-primary shrink-0" aria-hidden="true">info</span>
+            <span id="o-footer-text" class="truncate">Commande confirmée — En attente de transmission fournisseur</span>
+          </span>
+          <div class="flex items-center gap-sm shrink-0">
+            <button id="btn-view-po" type="button" class="h-9 px-md rounded-md border border-border bg-surface text-on-surface font-button text-button shadow-sm hover:bg-sidebar transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="button">Consulter le bon de commande</span>
+            </button>
+            <button id="btn-primary-action" type="button" class="inline-flex items-center gap-1.5 h-9 px-lg rounded-md bg-primary text-on-primary font-button text-button shadow-sm hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+              <span id="btn-primary-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+              <span id="btn-primary-label" data-design-text-token="button">Enregistrer la transmission</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const list = document.getElementById('order-list');
+      if (!list) return;
+      const cards = Array.from(list.querySelectorAll('button[data-bc]'));
+      const search = document.getElementById('order-search');
+      const filterTabs = Array.from(document.querySelectorAll('[id^="ctab-"]'));
+      const detailTabs = Array.from(document.querySelectorAll('[data-detail-tab]'));
+
+      const oRef = document.getElementById('o-ref');
+      const oSituationBadge = document.getElementById('o-situation-badge');
+      const oSituationText = document.getElementById('o-situation-text');
+      const oConfirmedDate = document.getElementById('o-confirmed-date');
+      const oTitle = document.getElementById('o-title');
+      const oDaRef = document.getElementById('o-da-ref');
+      const oTotalAmount = document.getElementById('o-total-amount');
+      const oSupplier = document.getElementById('o-supplier');
+      const oRequester = document.getElementById('o-requester');
+      const oDept = document.getElementById('o-dept');
+      const oYear = document.getElementById('o-year');
+      const oLineName = document.getElementById('o-line-name');
+      const oLineQty = document.getElementById('o-line-qty');
+      const oLineUnit = document.getElementById('o-line-unit');
+      const oLineUnitPrice = document.getElementById('o-line-unit-price');
+      const oLineTotal = document.getElementById('o-line-total');
+      const oTableTotal = document.getElementById('o-table-total');
+      const dTransmissionState = document.getElementById('d-transmission-state');
+      const dOriginDa = document.getElementById('d-origin-da');
+      const dHistDate1 = document.getElementById('d-hist-date-1');
+      const dHistPrep = document.getElementById('d-hist-prep');
+      const oFooterText = document.getElementById('o-footer-text');
+      const btnPrimaryAction = document.getElementById('btn-primary-action');
+      const btnPrimaryIcon = document.getElementById('btn-primary-icon');
+      const btnPrimaryLabel = document.getElementById('btn-primary-label');
+
+      let activeFilter = 'ctab-all';
+
+      function filterOrders() {
+        const q = (search ? search.value : '').trim().toLowerCase();
+        cards.forEach((card) => {
+          const flt = card.dataset.filter || '';
+          const txt = ((card.dataset.bc || '') + ' ' + (card.dataset.supplier || '') + ' ' + (card.dataset.title || '')).toLowerCase();
+          const okSearch = !q || txt.includes(q);
+          let okTab = true;
+          if (activeFilter === 'ctab-transmit') okTab = flt === 'transmit';
+          else if (activeFilter === 'ctab-receipt') okTab = flt === 'receipt';
+          else if (activeFilter === 'ctab-nc') okTab = flt === 'nc';
+          else if (activeFilter === 'ctab-invoices') okTab = flt === 'invoices';
+          card.hidden = !(okSearch && okTab);
+        });
+      }
+
+      filterTabs.forEach((t) => {
+        t.addEventListener('click', () => {
+          activeFilter = t.id;
+          filterTabs.forEach((el) => {
+            const sel = el.id === activeFilter;
+            el.setAttribute('aria-selected', sel ? 'true' : 'false');
+            el.classList.toggle('bg-surface', sel);
+            el.classList.toggle('text-on-surface', sel);
+            el.classList.toggle('shadow-sm', sel);
+            el.classList.toggle('text-on-surface-muted', !sel);
+            el.classList.toggle('hover:text-on-surface', !sel);
+          });
+          filterOrders();
+        });
+      });
+
+      if (search) search.addEventListener('input', filterOrders);
+
+      detailTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.detailTab;
+          detailTabs.forEach((el) => {
+            const sel = el === tab;
+            el.setAttribute('aria-selected', sel ? 'true' : 'false');
+            el.classList.toggle('border-primary', sel);
+            el.classList.toggle('text-primary', sel);
+            el.classList.toggle('font-nav', true);
+            el.classList.toggle('text-nav-item-active', sel);
+            el.classList.toggle('border-transparent', !sel);
+            el.classList.toggle('text-on-surface-muted', !sel);
+            el.classList.toggle('text-nav-item', !sel);
+          });
+          ['details', 'transmission', 'reception', 'facture', 'historique'].forEach((id) => {
+            const panel = document.getElementById('panel-' + id);
+            if (panel) panel.hidden = id !== target;
+          });
+        });
+      });
+
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          cards.forEach((c) => {
+            c.removeAttribute('aria-current');
+            c.classList.remove('bg-selected-row', 'border-l-primary');
+            c.classList.add('bg-surface', 'border-l-transparent', 'hover:bg-sidebar');
+          });
+          card.setAttribute('aria-current', 'true');
+          card.classList.add('bg-selected-row', 'border-l-primary');
+          card.classList.remove('bg-surface', 'border-l-transparent', 'hover:bg-sidebar');
+
+          const flt = card.dataset.filter || 'transmit';
+          if (oRef) oRef.textContent = card.dataset.bc || '';
+          if (oSituationText) oSituationText.textContent = card.dataset.situation || '';
+          if (oConfirmedDate) oConfirmedDate.textContent = 'Confirmée le ' + (card.dataset.confirmedDate || '');
+          if (oTitle) oTitle.textContent = card.dataset.title || '';
+          if (oDaRef) oDaRef.textContent = card.dataset.da || '';
+          if (oTotalAmount) oTotalAmount.textContent = (card.dataset.total || '') + ' TTC';
+          if (oSupplier) oSupplier.textContent = card.dataset.supplier || '';
+          if (oRequester) oRequester.textContent = card.dataset.requester || '';
+          if (oDept) oDept.textContent = card.dataset.dept || '';
+          if (oYear) oYear.textContent = card.dataset.year || '2026';
+
+          if (oLineName) oLineName.textContent = card.dataset.lineName || '';
+          if (oLineQty) oLineQty.textContent = card.dataset.lineQty || '';
+          if (oLineUnit) oLineUnit.textContent = card.dataset.lineUnit || '';
+          if (oLineUnitPrice) oLineUnitPrice.textContent = card.dataset.lineUnitPrice || '';
+          if (oLineTotal) oLineTotal.textContent = card.dataset.lineTotal || '';
+          if (oTableTotal) oTableTotal.textContent = card.dataset.lineTotal || '';
+
+          if (dOriginDa) dOriginDa.textContent = card.dataset.da || '';
+          if (dHistDate1) dHistDate1.textContent = card.dataset.confirmedShort || '';
+          if (dHistPrep) dHistPrep.textContent = 'Commande préparée à partir de ' + (card.dataset.da || '') + '.';
+
+          if (dTransmissionState) {
+            dTransmissionState.textContent = flt === 'transmit' ? 'En attente d’enregistrement' : 'Transmise au fournisseur';
+          }
+
+          if (oSituationBadge) {
+            if (flt === 'nc') {
+              oSituationBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-accent/40 bg-accent-soft text-on-accent-soft font-badge text-badge';
+            } else if (flt === 'invoices') {
+              oSituationBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge';
+            } else if (flt === 'receipt') {
+              oSituationBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border bg-nav-selected text-on-surface font-badge text-badge';
+            } else {
+              oSituationBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge';
+            }
+          }
+
+          if (btnPrimaryAction && btnPrimaryIcon && btnPrimaryLabel && oFooterText) {
+            if (flt === 'transmit') {
+              btnPrimaryAction.hidden = false;
+              btnPrimaryIcon.textContent = 'send';
+              btnPrimaryLabel.textContent = 'Enregistrer la transmission';
+              oFooterText.textContent = 'Commande confirmée — En attente de transmission fournisseur';
+            } else if (flt === 'nc') {
+              btnPrimaryAction.hidden = false;
+              btnPrimaryIcon.textContent = 'support_agent';
+              btnPrimaryLabel.textContent = 'Suivre la non-conformité';
+              oFooterText.textContent = 'Non-conformité signalée par le Manager — Suivi fournisseur requis';
+            } else if (flt === 'invoices') {
+              btnPrimaryAction.hidden = false;
+              btnPrimaryIcon.textContent = 'receipt';
+              btnPrimaryLabel.textContent = 'Enregistrer la facture';
+              oFooterText.textContent = 'Réception confirmée par le Manager — Facture prête à enregistrer';
+            } else {
+              btnPrimaryAction.hidden = true;
+              oFooterText.textContent = 'Commande transmise — En attente de confirmation de réception par le Manager';
+            }
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

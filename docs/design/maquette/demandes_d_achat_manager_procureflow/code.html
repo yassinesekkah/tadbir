@@ -1,0 +1,967 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demandes d’achat (Manager) — tadbir</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#08695E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#06554C',
+        'selected-row': '#EAF3F0',
+        'accent': '#C77B40',
+        'accent-soft': '#FCF1E7',
+        'on-accent-soft': '#8F4E16',
+        'surface': '#FFFFFF',
+        'on-surface': '#202124',
+        'on-surface-muted': '#6B7280',
+        'sidebar': '#F7F8FA',
+        'nav-selected': '#E9EAEC',
+        'border': '#E5E7EB',
+        'border-subtle': '#F0F1F3',
+        'status-submitted': '#0D9488',
+        'status-submitted-bg': '#EFFAF8',
+        'status-submitted-text': '#08695E',
+        'status-submitted-border': '#CBE9E4',
+        'status-approved': '#2E9B56',
+        'status-approved-bg': '#EFFAF3',
+        'status-approved-text': '#1B6E3A',
+        'status-approved-border': '#CDEBD7',
+        'status-draft': '#C77B40',
+        'status-draft-bg': '#FCF1E7',
+        'status-draft-text': '#8F4E16',
+        'status-draft-border': '#F3D9C2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'nav': ['"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'reference': ['"Inter"', 'sans-serif'],
+        'badge': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'brand-display': ['38px', { lineHeight: '46px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'auth-title': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'lead': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'kpi-value': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'page-title': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'panel-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'table-title': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-amount': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-body': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item-active': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'button': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'kpi-label': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'reference': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'badge': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-transition': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-sidebar text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-sidebar" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Modern Top Navigation Shell: 56px Petroleum Green -->
+    <header class="h-14 shrink-0 bg-primary text-on-primary px-xl flex items-center justify-between gap-xl border-b border-primary-hover">
+      <!-- Left: Custom Brand Mark / Static Company Name -->
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="flex items-center gap-sm">
+          <span class="w-7 h-7 inline-flex items-center justify-center shrink-0 text-on-primary" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M8.5 3.5H12V15.5C12 16.9 12.9 17.5 14.3 17.5H18.5V20.5H13.8C10.4 20.5 8.5 18.6 8.5 15.2V3.5Z" fill="currentColor"></path>
+              <path d="M4.5 8.5H7.2V11.5H4.5V8.5ZM13.3 8.5H19.5V11.5H13.3V8.5Z" fill="currentColor"></path>
+            </svg>
+          </span>
+          <span class="font-title text-panel-title text-on-primary tracking-tight" data-design-text-token="panel-title">tadbir</span>
+        </div>
+        <span class="text-on-primary/40 font-body text-panel-title select-none px-0.5" aria-hidden="true">/</span>
+        <div class="inline-flex items-center gap-xs px-sm py-1.5 text-on-primary font-nav text-nav-item-active whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">domain</span>
+          <span data-design-text-token="nav-item-active">Groupe Atlas</span>
+        </div>
+      </div>
+
+      <!-- Center: Icon-Paired Modern Navigation Menu (Manager) -->
+      <nav aria-label="Navigation principale" class="flex items-center gap-xs">
+        <a href="#tableau-de-bord" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">space_dashboard</span>
+          <span data-design-text-token="nav-item">Tableau de bord</span>
+        </a>
+        <a href="#demandes-achat" aria-current="page" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md bg-on-primary/15 border border-on-primary/20 text-on-primary font-nav text-nav-item-active shadow-sm whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="nav-item-active">Demandes d’achat</span>
+          <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-accent-soft text-on-accent-soft font-badge text-badge tabular-nums" data-design-text-token="badge">12</span>
+        </a>
+        <a href="#commandes" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="nav-item">Commandes</span>
+        </a>
+      </nav>
+
+      <!-- Right: Compact ⌘K + Utilities + Manager Profile -->
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" aria-label="Recherche rapide (⌘K)" class="inline-flex items-center gap-sm h-8 px-sm rounded-md border border-on-primary/20 bg-primary-hover/80 text-on-primary font-reference text-reference hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-primary text-on-primary border border-on-primary/25 font-caption text-caption">⌘K</kbd>
+        </button>
+        <button type="button" aria-label="Aide" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help_outline</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent ring-2 ring-primary" aria-hidden="true"></span>
+        </button>
+        <div class="h-5 w-px bg-on-primary/20 mx-xs" aria-hidden="true"></div>
+        <button type="button" class="inline-flex items-center gap-sm pl-xs pr-sm py-1 rounded-full hover:bg-on-primary/10 transition-colors duration-state-change ease-state-change">
+          <span class="w-7 h-7 rounded-full bg-surface text-primary font-nav text-nav-item-active inline-flex items-center justify-center shadow-sm" data-design-text-token="nav-item-active">KT</span>
+          <div class="text-left leading-tight">
+            <div class="font-nav text-nav-item-active text-on-primary whitespace-nowrap" data-design-text-token="nav-item-active">Karim Tazi</div>
+            <div class="font-caption text-caption text-on-primary/90 whitespace-nowrap" data-design-text-token="caption">Manager · Département Ingénierie</div>
+          </div>
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Unified Operational Summary Bar + Nouvelle demande Action (Aligned 400px / 1fr) -->
+    <section aria-label="Synthèse des demandes" class="px-xl pt-lg pb-md grid grid-cols-[400px_1fr] gap-lg items-stretch">
+      <!-- Left (400px, flush with Mes demandes d'achat): Metric 1 — Brouillons -->
+      <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+        <span class="w-9 h-9 rounded-md bg-nav-selected text-on-surface-muted inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Brouillons</span>
+            <span class="font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap" data-design-text-token="reference">À soumettre</span>
+          </div>
+          <div class="flex items-baseline flex-wrap gap-x-sm gap-y-0 mt-0.5 min-w-0">
+            <span class="font-kpi text-kpi-value text-on-surface tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">2 demandes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right (1fr, flush with Détail de la demande): Metrics 2 & 3 + Nouvelle demande -->
+      <div class="flex items-stretch justify-between gap-lg min-w-0">
+        <div class="flex-1 grid grid-cols-2 gap-lg min-w-0">
+          <!-- Metric 2: En attente de décision -->
+          <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+            <span class="w-9 h-9 rounded-md bg-status-submitted-bg text-status-submitted-text inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">En attente de décision</span>
+                <span class="font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap" data-design-text-token="reference">3 demandes</span>
+              </div>
+              <div class="flex items-baseline gap-sm mt-0.5">
+                <span class="font-kpi text-kpi-value text-primary tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">47 900 MAD TTC</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metric 3: Approuvées -->
+          <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+            <span class="w-9 h-9 rounded-md bg-status-approved-bg text-status-approved-text inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Approuvées</span>
+                <span class="font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap" data-design-text-token="reference">Exercice 2026</span>
+              </div>
+              <div class="flex items-baseline gap-sm mt-0.5">
+                <span class="font-kpi text-kpi-value text-status-approved-text tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">4 demandes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Manager Action: + Nouvelle demande -->
+        <div class="flex items-center shrink-0">
+          <button type="button" class="inline-flex items-center gap-xs h-9 px-md rounded-md bg-primary text-on-primary font-button text-button shadow-sm hover:bg-primary-hover transition-colors duration-state-change ease-state-change whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="button">Nouvelle demande</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Split Workspace: Master Queue (400px) + Decision Canvas (1fr) -->
+    <div class="flex-1 px-xl pb-xl grid grid-cols-[400px_1fr] gap-lg min-w-0">
+
+      <!-- Left Column: Mes demandes d'achat -->
+      <aside class="bg-surface border border-border rounded-md shadow-sm flex flex-col min-w-0 overflow-hidden">
+        <!-- Queue Header & Segmented Tabs -->
+        <div class="p-md border-b border-border bg-surface flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Mes demandes d’achat</h2>
+            <span class="font-reference text-reference text-on-surface-muted tabular-nums" data-design-text-token="reference">12 au total</span>
+          </div>
+          <div class="bg-sidebar p-1 rounded-md border border-border-subtle grid grid-cols-5 gap-0.5">
+            <button role="tab" id="qtab-all" aria-selected="true" class="px-1 py-1 rounded bg-surface text-on-surface shadow-sm font-badge text-[11px] tabular-nums whitespace-nowrap text-center">
+              Toutes
+            </button>
+            <button role="tab" id="qtab-draft" aria-selected="false" class="px-1 py-1 rounded text-on-surface-muted font-badge text-[11px] tabular-nums hover:text-on-surface whitespace-nowrap text-center">
+              Brouillons
+            </button>
+            <button role="tab" id="qtab-submitted" aria-selected="false" class="px-1 py-1 rounded text-on-surface-muted font-badge text-[11px] tabular-nums hover:text-on-surface whitespace-nowrap text-center">
+              Soumises
+            </button>
+            <button role="tab" id="qtab-approved" aria-selected="false" class="px-1 py-1 rounded text-on-surface-muted font-badge text-[11px] tabular-nums hover:text-on-surface whitespace-nowrap text-center">
+              Approuvées
+            </button>
+            <button role="tab" id="qtab-other" aria-selected="false" class="px-1 py-1 rounded text-on-surface-muted font-badge text-[11px] tabular-nums hover:text-on-surface whitespace-nowrap text-center">
+              Autres
+            </button>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="queue-search" type="search" aria-label="Filtrer mes demandes" placeholder="Filtrer par n° DA, objet…" class="w-full h-8 pl-8 pr-sm rounded-md border border-border bg-sidebar text-on-surface placeholder:text-on-surface-muted font-body text-table-body focus:bg-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change ease-state-change">
+          </div>
+        </div>
+
+        <!-- Manager Request List (12 requests in Département Ingénierie: 2 Brouillons, 3 Soumises = 47 900 MAD TTC, 4 Approuvées, 3 Autres) -->
+        <div id="queue-list" class="flex-1 bg-surface divide-y divide-border-subtle overflow-y-auto max-h-[700px]">
+          <!-- Row 1 (Active): Soumise -->
+          <button type="button" data-id="DA-2026-0048" data-title="Renouvellement postes d’ingénierie" data-desc="Remplacement de quatre stations de travail arrivées en fin de garantie pour l’équipe CAO." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="20 janv. 2026" data-datetime="20 janv. 2026 à 10:24" data-created="19 janv. 2026 à 15:10" data-amount="23000" data-status="Soumise" data-year="2026" aria-current="true" class="w-full text-left px-lg py-md bg-selected-row border-l-2 border-l-primary flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-primary tabular-nums" data-design-text-token="reference">DA-2026-0048</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+                <span class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">schedule</span>
+                <span>Soumise</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Renouvellement postes d’ingénierie</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">23 000 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/80 font-reference text-reference">
+              <span class="truncate">Ingénierie · Soumise le 20 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 2: Brouillon -->
+          <button type="button" data-id="DA-2026-0049" data-title="Équipements labo mesures thermiques" data-desc="Acquisition de deux caméras thermiques portables pour les essais de qualification." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="21 janv. 2026" data-datetime="21 janv. 2026 à 09:40" data-created="21 janv. 2026 à 09:40" data-amount="19400" data-status="Brouillon" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0049</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-dashed border-border bg-nav-selected/70 text-on-surface font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-on-surface-muted shrink-0" aria-hidden="true">edit_note</span>
+                <span>Brouillon</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Équipements labo mesures thermiques</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">19 400 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Créée le 21 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 3: Soumise -->
+          <button type="button" data-id="DA-2026-0046" data-title="Licences CAO SolidWorks (3 postes)" data-desc="Renouvellement annuel de trois licences CAO et module de simulation mécanique." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="18 janv. 2026" data-datetime="18 janv. 2026 à 14:15" data-created="17 janv. 2026 à 11:30" data-amount="16500" data-status="Soumise" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0046</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+                <span class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">schedule</span>
+                <span>Soumise</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Licences CAO SolidWorks (3 postes)</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">16 500 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Soumise le 18 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 4: Soumise -->
+          <button type="button" data-id="DA-2026-0045" data-title="Onduleurs rack salle prototypes" data-desc="Protection électrique de deux baies de test en laboratoire d’ingénierie." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="16 janv. 2026" data-datetime="16 janv. 2026 à 16:05" data-created="16 janv. 2026 à 10:15" data-amount="8400" data-status="Soumise" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0045</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+                <span class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">schedule</span>
+                <span>Soumise</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Onduleurs rack salle prototypes</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">8 400 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Soumise le 16 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 5: Brouillon -->
+          <button type="button" data-id="DA-2026-0047" data-title="Écrans calibrés 27 pouces (6 unités)" data-desc="Écrans haute résolution pour les postes de conception mécanique." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="19 janv. 2026" data-datetime="19 janv. 2026 à 17:20" data-created="19 janv. 2026 à 17:20" data-amount="14400" data-status="Brouillon" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0047</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-dashed border-border bg-nav-selected/70 text-on-surface font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-on-surface-muted shrink-0" aria-hidden="true">edit_note</span>
+                <span>Brouillon</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Écrans calibrés 27 pouces (6 unités)</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">14 400 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Créée le 19 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 6: Approuvée -->
+          <button type="button" data-id="DA-2026-0044" data-title="Imprimante 3D résine industrielle" data-desc="Prototypage rapide de pièces techniques pour le pôle R&amp;D mécanique." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="14 janv. 2026" data-datetime="14 janv. 2026 à 11:10" data-created="13 janv. 2026 à 09:05" data-amount="38500" data-status="Approuvée" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0044</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+                <span class="material-symbols-outlined text-[13px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                <span>Approuvée</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Imprimante 3D résine industrielle</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">38 500 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Soumise le 14 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 7: Approuvée -->
+          <button type="button" data-id="DA-2026-0042" data-title="Oscilloscopes numériques 4 voies" data-desc="Renouvellement de deux oscilloscopes de paillasse pour l’équipe électronique." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="11 janv. 2026" data-datetime="11 janv. 2026 à 15:45" data-created="10 janv. 2026 à 14:20" data-amount="21200" data-status="Approuvée" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0042</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+                <span class="material-symbols-outlined text-[13px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                <span>Approuvée</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Oscilloscopes numériques 4 voies</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">21 200 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Soumise le 11 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 8: Approuvée -->
+          <button type="button" data-id="DA-2026-0039" data-title="Licences MATLAB &amp; Simulink" data-desc="Extension annuelle de quatre postes pour modélisation des systèmes." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="08 janv. 2026" data-datetime="08 janv. 2026 à 10:00" data-created="07 janv. 2026 à 16:30" data-amount="28000" data-status="Approuvée" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0039</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+                <span class="material-symbols-outlined text-[13px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                <span>Approuvée</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Licences MATLAB &amp; Simulink</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">28 000 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Soumise le 08 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 9: Approuvée -->
+          <button type="button" data-id="DA-2026-0037" data-title="Établis antistatiques atelier" data-desc="Aménagement de deux postes ESD pour assemblage cartes électroniques." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="05 janv. 2026" data-datetime="05 janv. 2026 à 12:15" data-created="04 janv. 2026 à 11:00" data-amount="11800" data-status="Approuvée" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0037</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+                <span class="material-symbols-outlined text-[13px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                <span>Approuvée</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Établis antistatiques atelier</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">11 800 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Soumise le 05 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 10: Refusée -->
+          <button type="button" data-id="DA-2026-0043" data-title="Mobilier salle projet annexe" data-desc="Achat de mobilier complémentaire reporté par Finance au trimestre prochain." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="13 janv. 2026" data-datetime="13 janv. 2026 à 14:50" data-created="12 janv. 2026 à 16:00" data-amount="18500" data-status="Refusée" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0043</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-red-200 bg-red-50 text-red-700 font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-red-600 shrink-0" aria-hidden="true">cancel</span>
+                <span>Refusée</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Mobilier salle projet annexe</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">18 500 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Soumise le 13 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 11: Annulée -->
+          <button type="button" data-id="DA-2026-0041" data-title="Prestation métrologie externe" data-desc="Étalonnage réalisé en interne suite à la disponibilité du banc." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="10 janv. 2026" data-datetime="10 janv. 2026 à 11:00" data-created="09 janv. 2026 à 15:25" data-amount="6900" data-status="Annulée" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0041</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border-subtle bg-sidebar text-on-surface-muted font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-on-surface-muted shrink-0" aria-hidden="true">block</span>
+                <span>Annulée</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Prestation métrologie externe</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">6 900 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Créée le 09 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 12: Clôturée -->
+          <button type="button" data-id="DA-2026-0035" data-title="Consommables impression grand format" data-desc="Lot annuel de rouleaux traceur et cartouches pour plans techniques." data-dept="Ingénierie" data-requester="Karim Tazi" data-initials="KT" data-date="03 janv. 2026" data-datetime="03 janv. 2026 à 09:30" data-created="02 janv. 2026 à 14:10" data-amount="9200" data-status="Clôturée" data-year="2026" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">DA-2026-0035</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border bg-nav-selected text-on-surface font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-on-surface-muted shrink-0" aria-hidden="true">inventory_2</span>
+                <span>Clôturée</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Consommables impression grand format</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">9 200 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference">
+              <span class="truncate">Ingénierie · Soumise le 03 janv. 2026</span>
+            </div>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Column: Modern Unified Decision Canvas -->
+      <main class="min-w-0 bg-surface border border-border rounded-md shadow-sm overflow-hidden flex flex-col">
+        <div class="p-xl flex flex-col gap-xl flex-1">
+          <!-- Brief Header -->
+          <div class="flex items-start justify-between gap-xl pb-md border-b border-border-subtle">
+            <div class="min-w-0 flex flex-col gap-xs">
+              <div class="flex items-center gap-sm flex-wrap">
+                <span class="font-reference text-reference text-on-surface-muted" data-design-text-token="reference">Demandes d’achat</span>
+                <span class="text-on-surface-muted" aria-hidden="true">/</span>
+                <span id="c-ref" class="font-reference text-reference text-on-surface tabular-nums" data-design-text-token="reference">DA-2026-0048</span>
+                <span id="c-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+                  <span id="c-status-icon" class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">schedule</span>
+                  <span id="c-status" data-design-text-token="badge">Soumise</span>
+                </span>
+                <span class="text-on-surface-muted" aria-hidden="true">·</span>
+                <span id="c-date" class="font-reference text-reference text-on-surface-muted tabular-nums" data-design-text-token="reference">Soumise le 20 janv. 2026 à 10:24</span>
+              </div>
+              <h2 id="c-title" class="font-title text-page-title text-on-surface text-balance" data-design-text-token="page-title">Renouvellement postes d’ingénierie</h2>
+              <p id="c-desc" class="font-body text-table-body text-on-surface-muted max-w-prose" data-design-text-token="table-body">
+                Remplacement de quatre stations de travail arrivées en fin de garantie pour l’équipe CAO.
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Montant total estimé TTC</div>
+              <div id="c-amount" class="font-kpi text-kpi-value text-on-surface tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">23 000 MAD</div>
+            </div>
+          </div>
+
+          <!-- 3-Column Context Strip (Demandeur, Département, Exercice budgétaire) -->
+          <div class="grid grid-cols-3 gap-xl pb-md border-b border-border-subtle">
+            <div class="flex items-start gap-sm min-w-0">
+              <span id="c-avatar" class="w-8 h-8 rounded-full bg-primary/10 text-primary font-badge text-badge inline-flex items-center justify-center shrink-0 mt-0.5">KT</span>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted mb-xs" data-design-text-token="kpi-label">Demandeur</div>
+                <div id="c-requester" class="font-table text-table-title text-on-surface truncate" data-design-text-token="table-title">Karim Tazi</div>
+              </div>
+            </div>
+
+            <div class="min-w-0">
+              <div class="font-label text-kpi-label text-on-surface-muted mb-xs" data-design-text-token="kpi-label">Département</div>
+              <div id="c-dept" class="font-table text-table-title text-on-surface truncate" data-design-text-token="table-title">Ingénierie</div>
+            </div>
+
+            <div class="min-w-0">
+              <div class="font-label text-kpi-label text-on-surface-muted mb-xs" data-design-text-token="kpi-label">Exercice budgétaire</div>
+              <div id="c-year" class="font-table text-table-title text-on-surface tabular-nums truncate" data-design-text-token="table-title">2026</div>
+            </div>
+          </div>
+
+          <!-- Line-Items Breakdown: Lignes de la demande (TTC only) -->
+          <div class="pb-lg border-b border-border-subtle">
+            <div class="flex items-center justify-between mb-sm">
+              <h3 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Lignes de la demande</h3>
+              <span class="font-reference text-reference text-on-surface-muted tabular-nums" data-design-text-token="reference">2 postes · Devise MAD (TTC)</span>
+            </div>
+            <div class="border border-border rounded-md overflow-hidden">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="bg-sidebar border-b border-border text-on-surface-muted">
+                    <th scope="col" class="py-sm px-md font-label text-table-header">Désignation</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header">Catégorie</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header text-right">Quantité</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header">Unité</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header text-right">Prix unitaire estimé TTC</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header text-right">Total TTC</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                  <tr>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface">Station de travail Dell Precision</td>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface-muted">Matériel informatique</td>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface-muted text-right tabular-nums">4</td>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface-muted">Unité</td>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface-muted text-right tabular-nums whitespace-nowrap">5 200 MAD</td>
+                    <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">20 800 MAD</td>
+                  </tr>
+                  <tr>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface">Station d&#39;accueil Thunderbolt</td>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface-muted">Accessoires informatiques</td>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface-muted text-right tabular-nums">4</td>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface-muted">Unité</td>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface-muted text-right tabular-nums whitespace-nowrap">550 MAD</td>
+                    <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">2 200 MAD</td>
+                  </tr>
+                </tbody>
+                <tfoot class="bg-sidebar border-t border-border">
+                  <tr>
+                    <td colspan="5" class="py-sm px-md font-table text-table-header text-on-surface text-right">Total estimé TTC</td>
+                    <td id="c-table-ttc" class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">23 000 MAD</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Suivi de la demande (3-Step Manager Progress Tracking) -->
+          <div class="pb-lg border-b border-border-subtle">
+            <div class="flex items-center justify-between gap-md mb-sm">
+              <h3 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Suivi de la demande</h3>
+              <span id="c-tracking-msg" class="font-reference text-reference text-primary" data-design-text-token="reference">Votre demande est en attente de décision Finance.</span>
+            </div>
+            <div class="border border-border rounded-md p-md bg-surface">
+              <div class="relative">
+                <div class="hidden sm:block absolute top-2.5 left-4 right-4 h-px bg-border" aria-hidden="true"></div>
+                <ol class="grid grid-cols-3 gap-md relative">
+                  <li class="flex flex-col gap-xs">
+                    <div class="flex items-center gap-sm">
+                      <span id="c-step1-icon-wrap" class="w-5 h-5 rounded-full bg-status-approved text-on-primary inline-flex items-center justify-center shrink-0 ring-4 ring-surface">
+                        <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check</span>
+                      </span>
+                      <span class="font-table text-table-title text-on-surface bg-surface pr-sm">1. Soumission de la demande</span>
+                    </div>
+                    <div id="c-step1-desc" class="pl-7 font-reference text-reference text-on-surface-muted">Terminée</div>
+                  </li>
+                  <li class="flex flex-col gap-xs">
+                    <div class="flex items-center gap-sm">
+                      <span id="c-step2-icon-wrap" class="w-5 h-5 rounded-full border-2 border-primary bg-surface inline-flex items-center justify-center shrink-0 ring-4 ring-surface">
+                        <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+                      </span>
+                      <span id="c-step2-title" class="font-table text-table-title text-on-surface bg-surface pr-sm">2. Décision Finance</span>
+                    </div>
+                    <div id="c-step2-desc" class="pl-7 font-reference text-reference text-primary">En attente</div>
+                  </li>
+                  <li class="flex flex-col gap-xs">
+                    <div class="flex items-center gap-sm">
+                      <span id="c-step3-icon-wrap" class="w-5 h-5 rounded-full border border-border bg-surface inline-flex items-center justify-center shrink-0 ring-4 ring-surface"></span>
+                      <span id="c-step3-title" class="font-table text-table-title text-on-surface-muted bg-surface pr-sm">3. Préparation des commandes par le Buyer</span>
+                    </div>
+                    <div id="c-step3-desc" class="pl-7 font-reference text-reference text-on-surface-muted">À venir si approbation</div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- Historique d'activité -->
+          <div>
+            <div class="flex items-center justify-between mb-sm">
+              <h3 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Historique d’activité</h3>
+              <span class="font-reference text-reference text-on-surface-muted" data-design-text-token="reference">Journal de la demande</span>
+            </div>
+            <div class="border border-border rounded-md bg-surface overflow-hidden">
+              <ul id="c-activity-list" class="divide-y divide-border-subtle">
+                <li class="px-md py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+                    <span class="font-body text-table-body text-on-surface">Demande soumise à Finance par Karim Tazi</span>
+                  </div>
+                  <span class="font-reference text-reference text-on-surface-muted tabular-nums shrink-0">20 janv. 2026 à 10:24</span>
+                </li>
+                <li class="px-md py-sm flex items-center justify-between gap-md">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span class="w-2 h-2 rounded-full bg-border shrink-0" aria-hidden="true"></span>
+                    <span class="font-body text-table-body text-on-surface-muted">Brouillon créé par Karim Tazi</span>
+                  </div>
+                  <span class="font-reference text-reference text-on-surface-muted tabular-nums shrink-0">19 janv. 2026 à 15:10</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contextual Manager Bottom Footer -->
+        <div class="bg-sidebar/70 border-t border-border px-xl py-md flex items-center justify-between gap-md min-h-[60px]">
+          <span id="c-perm-note" class="font-reference text-reference text-on-surface-muted inline-flex items-center gap-1.5" data-design-text-token="reference">
+            <span id="c-perm-icon" class="material-symbols-outlined text-[15px] text-primary shrink-0" aria-hidden="true">lock_open</span>
+            <span id="c-perm-text">Lecture seule · Votre demande est en attente de décision Finance.</span>
+          </span>
+          <div id="c-draft-actions" hidden class="flex items-center gap-sm shrink-0">
+            <button type="button" data-action="edit-draft" class="h-9 px-md rounded-md border border-border bg-surface text-on-surface font-button text-button shadow-sm hover:bg-sidebar transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="button">Modifier le brouillon</span>
+            </button>
+            <button type="button" data-action="submit-finance" class="inline-flex items-center gap-1.5 h-9 px-lg rounded-md bg-primary text-on-primary font-button text-button shadow-sm hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+              <span data-design-text-token="button">Soumettre à Finance</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const list = document.getElementById('queue-list');
+      if (!list) return;
+      const cards = Array.from(list.querySelectorAll('button[data-id]'));
+      const search = document.getElementById('queue-search');
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+
+      const cRef = document.getElementById('c-ref');
+      const cDate = document.getElementById('c-date');
+      const cStatus = document.getElementById('c-status');
+      const cTitle = document.getElementById('c-title');
+      const cDesc = document.getElementById('c-desc');
+      const cAmount = document.getElementById('c-amount');
+      const cTableTtc = document.getElementById('c-table-ttc');
+      const cAvatar = document.getElementById('c-avatar');
+      const cRequester = document.getElementById('c-requester');
+      const cDept = document.getElementById('c-dept');
+      const cYear = document.getElementById('c-year');
+
+      const cTrackingMsg = document.getElementById('c-tracking-msg');
+      const cStep1Wrap = document.getElementById('c-step1-icon-wrap');
+      const cStep2Wrap = document.getElementById('c-step2-icon-wrap');
+      const cStep3Wrap = document.getElementById('c-step3-icon-wrap');
+      const cStep2Title = document.getElementById('c-step2-title');
+      const cStep3Title = document.getElementById('c-step3-title');
+      const cStep1Desc = document.getElementById('c-step1-desc');
+      const cStep2Desc = document.getElementById('c-step2-desc');
+      const cStep3Desc = document.getElementById('c-step3-desc');
+      const cActivityList = document.getElementById('c-activity-list');
+
+      const cPermIcon = document.getElementById('c-perm-icon');
+      const cPermText = document.getElementById('c-perm-text');
+      const cDraftActions = document.getElementById('c-draft-actions');
+
+      const fmt = (n) => {
+        const sign = n < 0 ? '-' : '';
+        return sign + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' MAD';
+      };
+
+      const setStepDone = (wrap) => {
+        if (!wrap) return;
+        wrap.className = 'w-5 h-5 rounded-full bg-status-approved text-on-primary inline-flex items-center justify-center shrink-0 ring-4 ring-surface';
+        wrap.innerHTML = '<span class="material-symbols-outlined text-[13px]" aria-hidden="true">check</span>';
+      };
+
+      const setStepActive = (wrap) => {
+        if (!wrap) return;
+        wrap.className = 'w-5 h-5 rounded-full border-2 border-primary bg-surface inline-flex items-center justify-center shrink-0 ring-4 ring-surface';
+        wrap.innerHTML = '<span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>';
+      };
+
+      const setStepRejected = (wrap) => {
+        if (!wrap) return;
+        wrap.className = 'w-5 h-5 rounded-full bg-red-600 text-on-primary inline-flex items-center justify-center shrink-0 ring-4 ring-surface';
+        wrap.innerHTML = '<span class="material-symbols-outlined text-[13px]" aria-hidden="true">close</span>';
+      };
+
+      const setStepIdle = (wrap) => {
+        if (!wrap) return;
+        wrap.className = 'w-5 h-5 rounded-full border border-border bg-surface inline-flex items-center justify-center shrink-0 ring-4 ring-surface';
+        wrap.innerHTML = '';
+      };
+
+      let activeTab = 'qtab-all';
+
+      function filterQueue() {
+        const q = (search ? search.value : '').trim().toLowerCase();
+        cards.forEach((card) => {
+          const st = card.dataset.status || '';
+          const txt = ((card.dataset.id || '') + ' ' + (card.dataset.title || '') + ' ' + (card.dataset.dept || '')).toLowerCase();
+          const okSearch = !q || txt.includes(q);
+          let okTab = true;
+          if (activeTab === 'qtab-draft') okTab = st === 'Brouillon';
+          else if (activeTab === 'qtab-submitted') okTab = st === 'Soumise';
+          else if (activeTab === 'qtab-approved') okTab = st === 'Approuvée';
+          else if (activeTab === 'qtab-other') okTab = st === 'Refusée' || st === 'Annulée' || st === 'Clôturée';
+          card.hidden = !(okSearch && okTab);
+        });
+      }
+
+      tabs.forEach((t) => {
+        t.addEventListener('click', () => {
+          activeTab = t.id;
+          tabs.forEach((el) => {
+            const sel = el.id === activeTab;
+            el.setAttribute('aria-selected', sel ? 'true' : 'false');
+            el.classList.toggle('bg-surface', sel);
+            el.classList.toggle('text-on-surface', sel);
+            el.classList.toggle('shadow-sm', sel);
+            el.classList.toggle('text-on-surface-muted', !sel);
+            el.classList.toggle('hover:text-on-surface', !sel);
+          });
+          filterQueue();
+        });
+      });
+
+      if (search) search.addEventListener('input', filterQueue);
+
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          cards.forEach((c) => {
+            c.removeAttribute('aria-current');
+            c.classList.remove('bg-selected-row', 'border-l-primary');
+            c.classList.add('bg-surface', 'border-l-transparent', 'hover:bg-sidebar');
+          });
+          card.setAttribute('aria-current', 'true');
+          card.classList.add('bg-selected-row', 'border-l-primary');
+          card.classList.remove('bg-surface', 'border-l-transparent', 'hover:bg-sidebar');
+
+          const status = card.dataset.status || '';
+          const isDraft = status === 'Brouillon';
+          const amount = parseInt(card.dataset.amount || '0', 10) || 0;
+          const requester = card.dataset.requester || 'Karim Tazi';
+          const created = card.dataset.created || card.dataset.datetime || '';
+          const datetime = card.dataset.datetime || card.dataset.date || '';
+
+          if (cRef) cRef.textContent = card.dataset.id || '';
+          if (cDate) cDate.textContent = (isDraft ? 'Créée le ' : 'Soumise le ') + datetime;
+          if (cStatus) cStatus.textContent = status;
+
+          const cStatusBadge = document.getElementById('c-status-badge');
+          const cStatusIcon = document.getElementById('c-status-icon');
+          if (cStatusBadge && cStatusIcon) {
+            if (status === 'Approuvée') {
+              cStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]';
+              cStatusIcon.className = 'material-symbols-outlined text-[13px] text-status-approved shrink-0';
+              cStatusIcon.textContent = 'check_circle';
+            } else if (status === 'Brouillon') {
+              cStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-dashed border-border bg-nav-selected/70 text-on-surface font-badge text-badge';
+              cStatusIcon.className = 'material-symbols-outlined text-[13px] text-on-surface-muted shrink-0';
+              cStatusIcon.textContent = 'edit_note';
+            } else if (status === 'Refusée') {
+              cStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-red-200 bg-red-50 text-red-700 font-badge text-badge';
+              cStatusIcon.className = 'material-symbols-outlined text-[13px] text-red-600 shrink-0';
+              cStatusIcon.textContent = 'cancel';
+            } else if (status === 'Annulée') {
+              cStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border-subtle bg-sidebar text-on-surface-muted font-badge text-badge';
+              cStatusIcon.className = 'material-symbols-outlined text-[13px] text-on-surface-muted shrink-0';
+              cStatusIcon.textContent = 'block';
+            } else if (status === 'Clôturée') {
+              cStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-border bg-nav-selected text-on-surface font-badge text-badge';
+              cStatusIcon.className = 'material-symbols-outlined text-[13px] text-on-surface-muted shrink-0';
+              cStatusIcon.textContent = 'inventory_2';
+            } else {
+              cStatusBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]';
+              cStatusIcon.className = 'material-symbols-outlined text-[13px] text-status-submitted shrink-0';
+              cStatusIcon.textContent = 'schedule';
+            }
+          }
+
+          if (cTitle) cTitle.textContent = card.dataset.title || '';
+          if (cDesc) cDesc.textContent = card.dataset.desc || '';
+          if (cAmount) cAmount.textContent = fmt(amount);
+          if (cTableTtc) cTableTtc.textContent = fmt(amount);
+
+          if (cAvatar) cAvatar.textContent = card.dataset.initials || 'KT';
+          if (cRequester) cRequester.textContent = requester;
+          if (cDept) cDept.textContent = card.dataset.dept || '';
+          if (cYear) cYear.textContent = card.dataset.year || '2026';
+
+          // Update Suivi de la demande steps & contextual message
+          if (status === 'Brouillon') {
+            setStepActive(cStep1Wrap);
+            setStepIdle(cStep2Wrap);
+            setStepIdle(cStep3Wrap);
+            if (cStep1Desc) { cStep1Desc.textContent = 'En attente de soumission'; cStep1Desc.className = 'pl-7 font-reference text-reference text-primary'; }
+            if (cStep2Title) cStep2Title.className = 'font-table text-table-title text-on-surface-muted bg-surface pr-sm';
+            if (cStep2Desc) { cStep2Desc.textContent = 'À venir'; cStep2Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cStep3Title) cStep3Title.className = 'font-table text-table-title text-on-surface-muted bg-surface pr-sm';
+            if (cStep3Desc) { cStep3Desc.textContent = 'À venir si approbation'; cStep3Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cTrackingMsg) { cTrackingMsg.textContent = 'Brouillon prêt à être complété ou soumis à Finance.'; cTrackingMsg.className = 'font-reference text-reference text-on-surface-muted'; }
+          } else if (status === 'Approuvée') {
+            setStepDone(cStep1Wrap);
+            setStepDone(cStep2Wrap);
+            setStepActive(cStep3Wrap);
+            if (cStep1Desc) { cStep1Desc.textContent = 'Terminée'; cStep1Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cStep2Title) cStep2Title.className = 'font-table text-table-title text-on-surface bg-surface pr-sm';
+            if (cStep2Desc) { cStep2Desc.textContent = 'Approuvée par Finance'; cStep2Desc.className = 'pl-7 font-reference text-reference text-status-approved-text'; }
+            if (cStep3Title) cStep3Title.className = 'font-table text-table-title text-on-surface bg-surface pr-sm';
+            if (cStep3Desc) { cStep3Desc.textContent = 'En cours chez le Buyer'; cStep3Desc.className = 'pl-7 font-reference text-reference text-primary'; }
+            if (cTrackingMsg) { cTrackingMsg.textContent = 'Demande approuvée · Transmise au Buyer pour préparation des commandes.'; cTrackingMsg.className = 'font-reference text-reference text-status-approved-text'; }
+          } else if (status === 'Refusée') {
+            setStepDone(cStep1Wrap);
+            setStepRejected(cStep2Wrap);
+            setStepIdle(cStep3Wrap);
+            if (cStep1Desc) { cStep1Desc.textContent = 'Terminée'; cStep1Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cStep2Title) cStep2Title.className = 'font-table text-table-title text-on-surface bg-surface pr-sm';
+            if (cStep2Desc) { cStep2Desc.textContent = 'Refusée par Finance'; cStep2Desc.className = 'pl-7 font-reference text-reference text-red-700'; }
+            if (cStep3Title) cStep3Title.className = 'font-table text-table-title text-on-surface-muted bg-surface pr-sm';
+            if (cStep3Desc) { cStep3Desc.textContent = 'Non applicable'; cStep3Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cTrackingMsg) { cTrackingMsg.textContent = 'Cette demande a été refusée par Finance.'; cTrackingMsg.className = 'font-reference text-reference text-red-700'; }
+          } else if (status === 'Annulée') {
+            setStepIdle(cStep1Wrap);
+            setStepIdle(cStep2Wrap);
+            setStepIdle(cStep3Wrap);
+            if (cStep1Desc) { cStep1Desc.textContent = 'Annulée avant traitement'; cStep1Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cStep2Title) cStep2Title.className = 'font-table text-table-title text-on-surface-muted bg-surface pr-sm';
+            if (cStep2Desc) { cStep2Desc.textContent = 'Non applicable'; cStep2Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cStep3Title) cStep3Title.className = 'font-table text-table-title text-on-surface-muted bg-surface pr-sm';
+            if (cStep3Desc) { cStep3Desc.textContent = 'Non applicable'; cStep3Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cTrackingMsg) { cTrackingMsg.textContent = 'Demande annulée · Aucun traitement en cours.'; cTrackingMsg.className = 'font-reference text-reference text-on-surface-muted'; }
+          } else if (status === 'Clôturée') {
+            setStepDone(cStep1Wrap);
+            setStepDone(cStep2Wrap);
+            setStepDone(cStep3Wrap);
+            if (cStep1Desc) { cStep1Desc.textContent = 'Terminée'; cStep1Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cStep2Title) cStep2Title.className = 'font-table text-table-title text-on-surface bg-surface pr-sm';
+            if (cStep2Desc) { cStep2Desc.textContent = 'Approuvée par Finance'; cStep2Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cStep3Title) cStep3Title.className = 'font-table text-table-title text-on-surface bg-surface pr-sm';
+            if (cStep3Desc) { cStep3Desc.textContent = 'Commandes clôturées'; cStep3Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cTrackingMsg) { cTrackingMsg.textContent = 'Demande clôturée après traitement complet.'; cTrackingMsg.className = 'font-reference text-reference text-on-surface-muted'; }
+          } else {
+            setStepDone(cStep1Wrap);
+            setStepActive(cStep2Wrap);
+            setStepIdle(cStep3Wrap);
+            if (cStep1Desc) { cStep1Desc.textContent = 'Terminée'; cStep1Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cStep2Title) cStep2Title.className = 'font-table text-table-title text-on-surface bg-surface pr-sm';
+            if (cStep2Desc) { cStep2Desc.textContent = 'En attente'; cStep2Desc.className = 'pl-7 font-reference text-reference text-primary'; }
+            if (cStep3Title) cStep3Title.className = 'font-table text-table-title text-on-surface-muted bg-surface pr-sm';
+            if (cStep3Desc) { cStep3Desc.textContent = 'À venir si approbation'; cStep3Desc.className = 'pl-7 font-reference text-reference text-on-surface-muted'; }
+            if (cTrackingMsg) { cTrackingMsg.textContent = 'Votre demande est en attente de décision Finance.'; cTrackingMsg.className = 'font-reference text-reference text-primary'; }
+          }
+
+          // Update Historique d'activité
+          if (cActivityList) {
+            const entries = [];
+            if (status === 'Approuvée') {
+              entries.push({ dot: 'bg-status-approved', text: 'Demande approuvée par Finance', time: datetime, strong: true });
+            } else if (status === 'Refusée') {
+              entries.push({ dot: 'bg-red-600', text: 'Demande refusée par Finance', time: datetime, strong: true });
+            } else if (status === 'Annulée') {
+              entries.push({ dot: 'bg-border', text: 'Demande annulée par ' + requester, time: datetime, strong: true });
+            } else if (status === 'Clôturée') {
+              entries.push({ dot: 'bg-status-approved', text: 'Demande clôturée suite au traitement des commandes', time: datetime, strong: true });
+            }
+            if (!isDraft) {
+              entries.push({ dot: 'bg-primary', text: 'Demande soumise à Finance par ' + requester, time: datetime, strong: status === 'Soumise' });
+            }
+            entries.push({ dot: isDraft ? 'bg-primary' : 'bg-border', text: 'Brouillon créé par ' + requester, time: created, strong: isDraft });
+
+            cActivityList.innerHTML = entries.map((e) => (
+              '<li class="px-md py-sm flex items-center justify-between gap-md">' +
+                '<div class="flex items-center gap-sm min-w-0">' +
+                  '<span class="w-2 h-2 rounded-full ' + e.dot + ' shrink-0" aria-hidden="true"></span>' +
+                  '<span class="font-body text-table-body ' + (e.strong ? 'text-on-surface' : 'text-on-surface-muted') + '">' + e.text + '</span>' +
+                '</div>' +
+                '<span class="font-reference text-reference text-on-surface-muted tabular-nums shrink-0">' + e.time + '</span>' +
+              '</li>'
+            )).join('');
+          }
+
+          // Update Contextual Bottom Footer
+          if (cDraftActions) cDraftActions.hidden = !isDraft;
+          if (cPermText && cPermIcon) {
+            if (isDraft) {
+              cPermIcon.textContent = 'edit_note';
+              cPermIcon.className = 'material-symbols-outlined text-[15px] text-primary shrink-0';
+              cPermText.textContent = 'Brouillon modifiable · Soumettez cette demande à Finance lorsque les lignes sont finalisées.';
+            } else if (status === 'Soumise') {
+              cPermIcon.textContent = 'lock_open';
+              cPermIcon.className = 'material-symbols-outlined text-[15px] text-primary shrink-0';
+              cPermText.textContent = 'Lecture seule · Votre demande est en attente de décision Finance.';
+            } else if (status === 'Approuvée') {
+              cPermIcon.textContent = 'check_circle';
+              cPermIcon.className = 'material-symbols-outlined text-[15px] text-status-approved shrink-0';
+              cPermText.textContent = 'Lecture seule · Demande approuvée par Finance et transmise au Buyer.';
+            } else if (status === 'Refusée') {
+              cPermIcon.textContent = 'cancel';
+              cPermIcon.className = 'material-symbols-outlined text-[15px] text-red-600 shrink-0';
+              cPermText.textContent = 'Lecture seule · Demande refusée par Finance.';
+            } else {
+              cPermIcon.textContent = 'visibility';
+              cPermIcon.className = 'material-symbols-outlined text-[15px] text-on-surface-muted shrink-0';
+              cPermText.textContent = 'Lecture seule · Demande en statut « ' + status + ' ».';
+            }
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

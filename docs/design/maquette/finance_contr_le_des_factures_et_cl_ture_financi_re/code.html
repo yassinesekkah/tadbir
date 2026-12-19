@@ -1,0 +1,746 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance — Contrôle des factures et clôture financière — tadbir</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#08695E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#06554C',
+        'selected-row': '#EAF3F0',
+        'accent': '#C77B40',
+        'accent-soft': '#FCF1E7',
+        'on-accent-soft': '#8F4E16',
+        'surface': '#FFFFFF',
+        'on-surface': '#202124',
+        'on-surface-muted': '#6B7280',
+        'sidebar': '#F7F8FA',
+        'nav-selected': '#E9EAEC',
+        'border': '#E5E7EB',
+        'border-subtle': '#F0F1F3',
+        'status-submitted': '#0D9488',
+        'status-submitted-bg': '#EFFAF8',
+        'status-submitted-text': '#08695E',
+        'status-submitted-border': '#CBE9E4',
+        'status-approved': '#2E9B56',
+        'status-approved-bg': '#EFFAF3',
+        'status-approved-text': '#1B6E3A',
+        'status-approved-border': '#CDEBD7',
+        'status-draft': '#C77B40',
+        'status-draft-bg': '#FCF1E7',
+        'status-draft-text': '#8F4E16',
+        'status-draft-border': '#F3D9C2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'nav': ['"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'reference': ['"Inter"', 'sans-serif'],
+        'badge': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'brand-display': ['38px', { lineHeight: '46px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'auth-title': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'lead': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'kpi-value': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'page-title': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'panel-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'table-title': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-amount': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-body': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item-active': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'button': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'kpi-label': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'reference': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'badge': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-transition': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-sidebar text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-sidebar" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Modern Top Navigation Shell: 56px Petroleum Green (Finance — Commandes active) -->
+    <header class="h-14 shrink-0 bg-primary text-on-primary px-xl flex items-center justify-between gap-xl border-b border-primary-hover">
+      <!-- Left: Custom Brand Mark / Static Company Name -->
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="flex items-center gap-sm">
+          <span class="w-7 h-7 inline-flex items-center justify-center shrink-0 text-on-primary" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M8.5 3.5H12V15.5C12 16.9 12.9 17.5 14.3 17.5H18.5V20.5H13.8C10.4 20.5 8.5 18.6 8.5 15.2V3.5Z" fill="currentColor"></path>
+              <path d="M4.5 8.5H7.2V11.5H4.5V8.5ZM13.3 8.5H19.5V11.5H13.3V8.5Z" fill="currentColor"></path>
+            </svg>
+          </span>
+          <span class="font-title text-panel-title text-on-primary tracking-tight" data-design-text-token="panel-title">tadbir</span>
+        </div>
+        <span class="text-on-primary/40 font-body text-panel-title select-none px-0.5" aria-hidden="true">/</span>
+        <div class="inline-flex items-center gap-xs px-sm py-1.5 text-on-primary font-nav text-nav-item-active whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">domain</span>
+          <span data-design-text-token="nav-item-active">Groupe Atlas</span>
+        </div>
+      </div>
+
+      <!-- Center: Finance Navigation Menu (Commandes active) -->
+      <nav aria-label="Navigation principale" class="flex items-center gap-xs">
+        <a href="#tableau-de-bord" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">space_dashboard</span>
+          <span data-design-text-token="nav-item">Tableau de bord</span>
+        </a>
+        <a href="#demandes-achat" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="nav-item">Demandes d’achat</span>
+          <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-accent-soft text-on-accent-soft font-badge text-badge tabular-nums" data-design-text-token="badge">14</span>
+        </a>
+        <a href="#commandes" aria-current="page" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md bg-on-primary/15 border border-on-primary/20 text-on-primary font-nav text-nav-item-active shadow-sm whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="nav-item-active">Commandes</span>
+        </a>
+        <a href="#budgets" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">pie_chart</span>
+          <span data-design-text-token="nav-item">Budgets</span>
+        </a>
+      </nav>
+
+      <!-- Right: Compact ⌘K + Utilities + Finance Profile -->
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" aria-label="Recherche rapide (⌘K)" class="inline-flex items-center gap-sm h-8 px-sm rounded-md border border-on-primary/20 bg-primary-hover/80 text-on-primary font-reference text-reference hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-primary text-on-primary border border-on-primary/25 font-caption text-caption">⌘K</kbd>
+        </button>
+        <button type="button" aria-label="Aide" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help_outline</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent ring-2 ring-primary" aria-hidden="true"></span>
+        </button>
+        <div class="h-5 w-px bg-on-primary/20 mx-xs" aria-hidden="true"></div>
+        <button type="button" class="inline-flex items-center gap-sm pl-xs pr-sm py-1 rounded-full hover:bg-on-primary/10 transition-colors duration-state-change ease-state-change">
+          <span class="w-7 h-7 rounded-full bg-surface text-primary font-nav text-nav-item-active inline-flex items-center justify-center shadow-sm" data-design-text-token="nav-item-active">NB</span>
+          <div class="text-left leading-tight">
+            <div class="font-nav text-nav-item-active text-on-primary whitespace-nowrap" data-design-text-token="nav-item-active">Nadia Benali</div>
+            <div class="font-caption text-caption text-on-primary/90 whitespace-nowrap" data-design-text-token="caption">Finance</div>
+          </div>
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Operational Summary Bar (Aligned 400px / 1fr) -->
+    <section aria-label="Indicateurs de contrôle financier" class="px-xl pt-lg pb-md grid grid-cols-[400px_1fr] gap-lg items-stretch">
+      <!-- Metric 1 (400px): Factures à contrôler -->
+      <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+        <span class="w-9 h-9 rounded-md bg-status-submitted-bg text-status-submitted-text inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Factures à contrôler</span>
+            <span class="font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap" data-design-text-token="reference">86 400 MAD TTC</span>
+          </div>
+          <div class="flex items-baseline gap-sm mt-0.5">
+            <span class="font-kpi text-kpi-value text-primary tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">4 commandes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right (1fr): Metrics 2 & 3 + Exporter -->
+      <div class="flex items-stretch justify-between gap-lg min-w-0">
+        <div class="flex-1 grid grid-cols-2 gap-lg min-w-0">
+          <!-- Metric 2: Clôtures bloquées -->
+          <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+            <span class="w-9 h-9 rounded-md bg-accent-soft text-on-accent-soft inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">block</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Clôtures bloquées</span>
+                <span class="font-reference text-reference text-on-surface-muted whitespace-nowrap" data-design-text-token="reference">Anomalie ou écart</span>
+              </div>
+              <div class="flex items-baseline gap-sm mt-0.5">
+                <span class="font-kpi text-kpi-value text-on-accent-soft tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">2 commandes</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metric 3: Commandes clôturées -->
+          <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+            <span class="w-9 h-9 rounded-md bg-status-approved-bg text-status-approved-text inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">verified</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Commandes clôturées</span>
+                <span class="font-reference text-reference text-on-surface-muted tabular-nums whitespace-nowrap" data-design-text-token="reference">312 500 MAD TTC</span>
+              </div>
+              <div class="flex items-baseline gap-sm mt-0.5">
+                <span class="font-kpi text-kpi-value text-on-surface tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">8 commandes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center shrink-0">
+          <button type="button" class="inline-flex items-center gap-xs h-9 px-md rounded-md border border-border bg-surface text-on-surface font-button text-button shadow-sm hover:bg-sidebar transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">ios_share</span>
+            <span data-design-text-token="button">Exporter</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Split Workspace: Contrôle financier des commandes (400px) + Invoice Control & Closure (1fr) -->
+    <div class="flex-1 px-xl pb-xl grid grid-cols-[400px_1fr] gap-lg min-w-0">
+
+      <!-- Left Column: Contrôle financier des commandes -->
+      <aside class="bg-surface border border-border rounded-md shadow-sm flex flex-col min-w-0 overflow-hidden">
+        <!-- Header & Operational Filter Tabs -->
+        <div class="p-md border-b border-border bg-surface flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-panel-title text-on-surface truncate" data-design-text-token="panel-title">Contrôle financier des commandes</h2>
+            <span class="font-reference text-reference text-on-surface-muted tabular-nums shrink-0" data-design-text-token="reference">14 dossiers</span>
+          </div>
+          <div role="tablist" aria-label="Filtres de contrôle financier" class="bg-sidebar p-1 rounded-md border border-border-subtle flex items-center justify-between gap-0.5">
+            <button role="tab" id="ftab-all" aria-selected="true" class="px-2 py-1 rounded bg-surface text-on-surface shadow-sm font-badge text-badge whitespace-nowrap">
+              Toutes
+            </button>
+            <button role="tab" id="ftab-tocontrol" aria-selected="false" class="px-2 py-1 rounded text-on-surface-muted font-badge text-badge hover:text-on-surface whitespace-nowrap">
+              À contrôler
+            </button>
+            <button role="tab" id="ftab-blocked" aria-selected="false" class="px-2 py-1 rounded text-on-surface-muted font-badge text-badge hover:text-on-surface whitespace-nowrap">
+              Bloquées
+            </button>
+            <button role="tab" id="ftab-closed" aria-selected="false" class="px-2 py-1 rounded text-on-surface-muted font-badge text-badge hover:text-on-surface whitespace-nowrap">
+              Clôturées
+            </button>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="fin-order-search" type="search" aria-label="Filtrer les commandes pour contrôle financier" placeholder="Filtrer par n° BC, facture, fournisseur…" class="w-full h-8 pl-8 pr-sm rounded-md border border-border bg-sidebar text-on-surface placeholder:text-on-surface-muted font-body text-table-body focus:bg-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          </div>
+        </div>
+
+        <!-- Orders List (All Departments) -->
+        <div id="fin-order-list" class="flex-1 bg-surface divide-y divide-border-subtle">
+          <!-- Row 1 (Selected): BC-2026-0018 — Facture à contrôler -->
+          <button type="button" data-bc="BC-2026-0018" data-da="DA-2026-0048" data-title="Renouvellement postes d’ingénierie" data-supplier="Dell Technologies Maroc" data-dept="Ingénierie" data-year="2026" data-amount="19 800 MAD" data-invoice="FAC-2026-00842" data-filter="tocontrol" data-situation="Facture à contrôler" aria-current="true" class="w-full text-left px-lg py-md bg-selected-row border-l-2 border-l-primary flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-primary tabular-nums" data-design-text-token="reference">BC-2026-0018</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">fact_check</span>
+                <span>Facture à contrôler</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Dell Technologies Maroc</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">19 800 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/80 font-reference text-reference tabular-nums">
+              <span>Ingénierie · FAC-2026-00842</span>
+              <span>27 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 2: BC-2026-0019 — À contrôler -->
+          <button type="button" data-bc="BC-2026-0019" data-da="DA-2026-0048" data-title="Stations d’accueil Thunderbolt" data-supplier="Distributeur IT Maroc" data-dept="Ingénierie" data-year="2026" data-amount="2 000 MAD" data-invoice="FAC-2026-00845" data-filter="tocontrol" data-situation="Facture à contrôler" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">BC-2026-0019</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">fact_check</span>
+                <span>Facture à contrôler</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Distributeur IT Maroc</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">2 000 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference tabular-nums">
+              <span>Ingénierie · FAC-2026-00845</span>
+              <span>27 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 3: BC-2026-0016 — À contrôler -->
+          <button type="button" data-bc="BC-2026-0016" data-da="DA-2026-0040" data-title="Équipement réseau campus principal" data-supplier="Atlas Bureautique" data-dept="IT &amp; Infra" data-year="2026" data-amount="38 400 MAD" data-invoice="FAC-2026-00811" data-filter="tocontrol" data-situation="Facture à contrôler" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">BC-2026-0016</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">fact_check</span>
+                <span>Facture à contrôler</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Atlas Bureautique</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">38 400 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference tabular-nums">
+              <span>IT &amp; Infra · FAC-2026-00811</span>
+              <span>25 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 4: BC-2026-0015 — Bloquée (Non-conformité ouverte) -->
+          <button type="button" data-bc="BC-2026-0015" data-da="DA-2026-0036" data-title="Serveurs de calcul département R&amp;D" data-supplier="MicroData Maroc" data-dept="R&amp;D" data-year="2026" data-amount="45 000 MAD" data-invoice="FAC-2026-00798" data-filter="blocked" data-situation="Clôture bloquée — Non-conformité" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">BC-2026-0015</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-accent/40 bg-accent-soft text-on-accent-soft font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-on-accent-soft shrink-0" aria-hidden="true">block</span>
+                <span>Bloquée</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">MicroData Maroc</span>
+              <span class="font-table text-table-amount text-on-accent-soft tabular-nums shrink-0" data-design-text-token="table-amount">45 000 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference tabular-nums">
+              <span>R&amp;D · Non-conformité ouverte</span>
+              <span>24 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 5: BC-2026-0013 — Bloquée (Écart montant) -->
+          <button type="button" data-bc="BC-2026-0013" data-da="DA-2026-0033" data-title="Établis antistatiques atelier" data-supplier="TechSolutions Maroc" data-dept="Production" data-year="2026" data-amount="11 800 MAD" data-invoice="FAC-2026-00774" data-filter="blocked" data-situation="Clôture bloquée — Écart TTC" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">BC-2026-0013</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-accent/40 bg-accent-soft text-on-accent-soft font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-on-accent-soft shrink-0" aria-hidden="true">block</span>
+                <span>Bloquée</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">TechSolutions Maroc</span>
+              <span class="font-table text-table-amount text-on-accent-soft tabular-nums shrink-0" data-design-text-token="table-amount">11 800 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference tabular-nums">
+              <span>Production · Écart TTC détecté</span>
+              <span>22 janv. 2026</span>
+            </div>
+          </button>
+
+          <!-- Row 6: BC-2026-0014 — Clôturée -->
+          <button type="button" data-bc="BC-2026-0014" data-da="DA-2026-0035" data-title="Consommables impression grand format" data-supplier="Equipements Labo Maroc" data-dept="Ingénierie" data-year="2026" data-amount="8 900 MAD" data-invoice="FAC-2026-00752" data-filter="closed" data-situation="Clôturée financièrement" class="w-full text-left px-lg py-md bg-surface border-l-2 border-l-transparent hover:bg-sidebar flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-reference text-reference text-on-surface/75 tabular-nums" data-design-text-token="reference">BC-2026-0014</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-status-approved shrink-0" aria-hidden="true">verified</span>
+                <span>Clôturée</span>
+              </span>
+            </div>
+            <div class="flex items-baseline justify-between gap-md">
+              <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Equipements Labo Maroc</span>
+              <span class="font-table text-table-amount text-on-surface tabular-nums shrink-0" data-design-text-token="table-amount">8 900 MAD TTC</span>
+            </div>
+            <div class="flex items-center justify-between text-on-surface/75 font-reference text-reference tabular-nums">
+              <span>Ingénierie · FAC-2026-00752</span>
+              <span>18 janv. 2026</span>
+            </div>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Right Column: Selected Order Invoice Control & Financial Closure -->
+      <main class="min-w-0 bg-surface border border-border rounded-md shadow-sm overflow-hidden flex flex-col">
+        <div class="p-xl flex flex-col gap-lg flex-1">
+
+          <!-- Order Header & Context Strip -->
+          <div class="flex flex-col gap-md pb-lg border-b border-border-subtle">
+            <div class="flex items-start justify-between gap-xl">
+              <div class="min-w-0 flex flex-col gap-xs">
+                <div class="flex items-center gap-sm flex-wrap">
+                  <span class="font-reference text-reference text-on-surface-muted" data-design-text-token="reference">Commandes</span>
+                  <span class="text-on-surface-muted" aria-hidden="true">/</span>
+                  <span class="font-reference text-reference text-on-surface tabular-nums" data-design-text-token="reference">BC-2026-0018</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge">
+                    <span class="material-symbols-outlined text-[13px] text-status-submitted shrink-0" aria-hidden="true">fact_check</span>
+                    <span data-design-text-token="badge">Facture à contrôler</span>
+                  </span>
+                </div>
+                <h1 class="font-title text-page-title text-on-surface" data-design-text-token="page-title">Renouvellement postes d’ingénierie</h1>
+                <div class="flex items-center gap-sm">
+                  <span class="font-reference text-reference text-on-surface-muted" data-design-text-token="reference">Demande associée :</span>
+                  <a href="#demande-DA-2026-0048" class="inline-flex items-center gap-1 font-reference text-reference text-primary hover:text-primary-hover hover:underline tabular-nums">
+                    <span>DA-2026-0048</span>
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Confirmed Amount Block -->
+              <div class="rounded-md border border-border-subtle bg-sidebar/60 px-lg py-sm text-right shrink-0">
+                <div class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Montant confirmé</div>
+                <div class="font-kpi text-kpi-value text-on-surface tabular-nums mt-0.5" data-design-text-token="kpi-value">19 800 MAD TTC</div>
+              </div>
+            </div>
+
+            <!-- 3-Column Compact Metadata Strip -->
+            <div class="grid grid-cols-3 gap-lg pt-xs">
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Fournisseur</div>
+                <div class="font-table text-table-title text-on-surface truncate mt-0.5" data-design-text-token="table-title">Dell Technologies Maroc</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Département</div>
+                <div class="font-table text-table-title text-on-surface truncate mt-0.5" data-design-text-token="table-title">Ingénierie</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Exercice budgétaire</div>
+                <div class="font-table text-table-title text-on-surface tabular-nums truncate mt-0.5" data-design-text-token="table-title">2026</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 1: Rapprochement financier -->
+          <div class="pb-lg border-b border-border-subtle">
+            <div class="flex items-center justify-between mb-sm">
+              <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Rapprochement financier</h2>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge">
+                <span class="material-symbols-outlined text-[13px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                <span>Montants concordants</span>
+              </span>
+            </div>
+
+            <!-- 3 Aligned Financial Indicators -->
+            <div class="grid grid-cols-3 gap-md mb-md">
+              <div class="rounded-md border border-border-subtle bg-sidebar/50 px-md py-sm flex flex-col gap-0.5">
+                <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Montant confirmé</span>
+                <span class="font-table text-panel-title text-on-surface tabular-nums">19 800 MAD TTC</span>
+              </div>
+              <div class="rounded-md border border-border-subtle bg-sidebar/50 px-md py-sm flex flex-col gap-0.5">
+                <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Montant facturé</span>
+                <span class="font-table text-panel-title text-on-surface tabular-nums">19 800 MAD TTC</span>
+              </div>
+              <div class="rounded-md border border-status-approved-border bg-status-approved-bg/50 px-md py-sm flex flex-col gap-0.5">
+                <span class="font-label text-kpi-label text-status-approved-text" data-design-text-token="kpi-label">Écart</span>
+                <span class="font-table text-panel-title text-status-approved-text tabular-nums">0,00 MAD</span>
+              </div>
+            </div>
+
+            <!-- Compact Read-Only Order Line Table -->
+            <div class="border border-border rounded-md overflow-hidden">
+              <table class="w-full border-collapse text-left">
+                <thead>
+                  <tr class="bg-sidebar border-b border-border text-on-surface-muted">
+                    <th scope="col" class="py-sm px-md font-label text-table-header">Désignation</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header text-right">Quantité</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header text-right">Prix unitaire TTC</th>
+                    <th scope="col" class="py-sm px-md font-label text-table-header text-right">Total TTC</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface">Station de travail Dell Precision</td>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface-muted text-right tabular-nums">4 unités</td>
+                    <td class="py-sm px-md font-table text-table-body text-on-surface-muted text-right tabular-nums whitespace-nowrap">4 950 MAD TTC</td>
+                    <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">19 800 MAD TTC</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Section 2: Facture courante -->
+          <div class="pb-lg border-b border-border-subtle">
+            <div class="flex items-center justify-between mb-sm">
+              <div class="flex items-center gap-sm">
+                <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Facture courante</h2>
+                <span class="inline-flex items-center px-2 py-0.5 rounded bg-nav-selected text-on-surface font-badge text-badge tabular-nums">V1</span>
+              </div>
+              <span class="font-reference text-reference text-on-surface-muted" data-design-text-token="reference">Lecture seule · Corrections réservées au Buyer</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-md rounded-md border border-border-subtle bg-sidebar/40 p-md mb-sm">
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted">Numéro de facture</div>
+                <div class="font-table text-table-title text-on-surface tabular-nums mt-0.5">FAC-2026-00842</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted">Fournisseur facturant</div>
+                <div class="font-table text-table-title text-on-surface truncate mt-0.5">Dell Technologies Maroc</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted">Date de facture</div>
+                <div class="font-table text-table-title text-on-surface tabular-nums mt-0.5">26 janvier 2026</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted">Montant TTC</div>
+                <div class="font-table text-table-amount text-on-surface tabular-nums mt-0.5">19 800 MAD</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted">Version</div>
+                <div class="font-table text-table-body text-on-surface tabular-nums mt-0.5">V1</div>
+              </div>
+              <div class="min-w-0">
+                <div class="font-label text-kpi-label text-on-surface-muted">Enregistrée par</div>
+                <div class="font-table text-table-body text-on-surface truncate mt-0.5">Salma Chraibi</div>
+              </div>
+              <div class="min-w-0 col-span-2">
+                <div class="font-label text-kpi-label text-on-surface-muted">Date d’enregistrement</div>
+                <div class="font-table text-table-body text-on-surface tabular-nums mt-0.5">27 janvier 2026</div>
+              </div>
+            </div>
+
+            <!-- Attached PDF Document Row -->
+            <div class="rounded-md border border-border bg-surface px-md py-sm flex items-center justify-between gap-md flex-wrap">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="w-8 h-8 rounded bg-accent-soft text-on-accent-soft inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="font-table text-table-title text-on-surface truncate">FAC-2026-00842.pdf</div>
+                  <div id="pdf-verify-status" class="font-caption text-caption text-on-surface-muted">Justificatif en attente d’examen manuel par Finance</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-sm shrink-0">
+                <button id="btn-inspect-pdf" type="button" class="inline-flex items-center gap-1 h-8 px-sm rounded-md border border-border bg-surface text-primary hover:bg-sidebar font-button text-button transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">visibility</span>
+                  <span>Consulter le justificatif</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-1 h-8 px-sm rounded-md border border-border bg-surface text-on-surface hover:bg-sidebar font-button text-button transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[15px] text-on-surface-muted" aria-hidden="true">download</span>
+                  <span>Télécharger</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-1 h-8 px-sm rounded-md border border-border bg-surface text-on-surface hover:bg-sidebar font-button text-button transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[15px] text-on-surface-muted" aria-hidden="true">history</span>
+                  <span>Historique des versions</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3 & 4 Side-by-Side: Contrôles avant clôture + Impact de la clôture -->
+          <div class="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-lg">
+            <!-- Section 3: Contrôles avant clôture -->
+            <div>
+              <h2 class="font-title text-panel-title text-on-surface mb-sm" data-design-text-token="panel-title">Contrôles avant clôture</h2>
+              <div class="rounded-md border border-border-subtle bg-surface divide-y divide-border-subtle">
+                <div class="px-md py-xs flex items-center gap-sm font-body text-table-body text-on-surface">
+                  <span class="material-symbols-outlined text-[16px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                  <span>Commande confirmée</span>
+                </div>
+                <div class="px-md py-xs flex items-center gap-sm font-body text-table-body text-on-surface">
+                  <span class="material-symbols-outlined text-[16px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                  <span>Réception complète et conforme</span>
+                </div>
+                <div class="px-md py-xs flex items-center gap-sm font-body text-table-body text-on-surface">
+                  <span class="material-symbols-outlined text-[16px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                  <span>Aucune non-conformité ouverte</span>
+                </div>
+                <div class="px-md py-xs flex items-center gap-sm font-body text-table-body text-on-surface">
+                  <span class="material-symbols-outlined text-[16px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                  <span>Aucune demande d’annulation en attente</span>
+                </div>
+                <div class="px-md py-xs flex items-center gap-sm font-body text-table-body text-on-surface">
+                  <span class="material-symbols-outlined text-[16px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                  <span>Fournisseur facturant identique au fournisseur de la commande</span>
+                </div>
+                <div class="px-md py-xs flex items-center gap-sm font-body text-table-body text-on-surface">
+                  <span class="material-symbols-outlined text-[16px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                  <span>Montant TTC strictement identique</span>
+                </div>
+                <div class="px-md py-xs flex items-center gap-sm font-body text-table-body text-on-surface">
+                  <span class="material-symbols-outlined text-[16px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                  <span>Absence de doublon</span>
+                </div>
+                <div class="px-md py-xs flex items-center gap-sm font-body text-table-body text-on-surface">
+                  <span class="material-symbols-outlined text-[16px] text-status-approved shrink-0" aria-hidden="true">check_circle</span>
+                  <span class="tabular-nums">Part engagée active : 19 800 MAD TTC</span>
+                </div>
+                <div class="px-md py-xs flex items-center justify-between gap-sm font-body text-table-body text-on-surface bg-sidebar/50">
+                  <div class="flex items-center gap-sm min-w-0">
+                    <span id="chk-manual-icon" class="material-symbols-outlined text-[16px] text-on-surface-muted shrink-0" aria-hidden="true">pending</span>
+                    <span id="chk-manual-text">Justificatif de la facture courante à vérifier manuellement</span>
+                  </div>
+                  <span id="chk-manual-pill" class="px-1.5 py-0.5 rounded bg-nav-selected text-on-surface font-badge text-[11px] shrink-0">En attente</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Impact de la clôture -->
+            <div>
+              <h2 class="font-title text-panel-title text-on-surface mb-sm" data-design-text-token="panel-title">Impact de la clôture</h2>
+              <div class="rounded-md border border-border-subtle bg-sidebar/40 p-md flex flex-col gap-md">
+                <!-- Before Closure -->
+                <div class="flex flex-col gap-xs pb-sm border-b border-border-subtle">
+                  <div class="font-label text-table-header text-on-surface-muted">Avant clôture</div>
+                  <div class="flex items-center justify-between gap-sm font-body text-table-body">
+                    <span class="text-on-surface-muted">Part engagée</span>
+                    <span class="font-table text-on-surface tabular-nums">19 800 MAD</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-sm font-body text-table-body">
+                    <span class="text-on-surface-muted">Part consommée pour cette commande</span>
+                    <span class="font-table text-on-surface tabular-nums">0 MAD</span>
+                  </div>
+                </div>
+
+                <!-- After Closure -->
+                <div class="flex flex-col gap-xs">
+                  <div class="font-label text-table-header text-primary">Après clôture</div>
+                  <div class="flex items-center justify-between gap-sm font-body text-table-body">
+                    <span class="text-on-surface-muted">Part engagée</span>
+                    <span class="font-table text-on-surface tabular-nums">0 MAD</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-sm font-body text-table-body">
+                    <span class="text-on-surface-muted">Part consommée pour cette commande</span>
+                    <span class="font-table text-primary tabular-nums">19 800 MAD</span>
+                  </div>
+                </div>
+
+                <!-- Discreet Explanatory Message -->
+                <div class="pt-sm border-t border-border-subtle flex items-start gap-xs text-on-surface-muted font-caption text-caption">
+                  <span class="material-symbols-outlined text-[15px] text-on-surface-muted shrink-0 mt-0.5" aria-hidden="true">info</span>
+                  <span class="text-pretty">La clôture transforme l’engagement de cette commande en consommation budgétaire, sans modifier le montant disponible.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Fixed Bottom Decision Bar -->
+        <div class="bg-sidebar/70 border-t border-border px-xl py-md flex items-center justify-between gap-md">
+          <span class="font-reference text-reference text-on-surface-muted inline-flex items-center gap-1.5 min-w-0">
+            <span class="material-symbols-outlined text-[15px] text-primary shrink-0" aria-hidden="true">verified_user</span>
+            <span id="fin-footer-text" class="truncate">Contrôle financier — Facture courante V1</span>
+          </span>
+          <div class="flex items-center gap-sm shrink-0">
+            <button id="btn-refuse-invoice" type="button" class="h-9 px-md rounded-md border border-border bg-surface text-on-surface font-button text-button shadow-sm hover:bg-sidebar transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="button">Refuser la facture</span>
+            </button>
+            <button id="btn-validate-close" type="button" disabled class="inline-flex items-center gap-1.5 h-9 px-lg rounded-md bg-primary text-on-primary font-button text-button shadow-sm hover:bg-primary-hover disabled:opacity-45 disabled:pointer-events-none transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">verified</span>
+              <span data-design-text-token="button">Valider et clôturer — 19 800 MAD</span>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const list = document.getElementById('fin-order-list');
+      const search = document.getElementById('fin-order-search');
+      const tabs = Array.from(document.querySelectorAll('[id^="ftab-"]'));
+      const cards = list ? Array.from(list.querySelectorAll('button[data-bc]')) : [];
+
+      const btnInspectPdf = document.getElementById('btn-inspect-pdf');
+      const pdfVerifyStatus = document.getElementById('pdf-verify-status');
+      const chkManualIcon = document.getElementById('chk-manual-icon');
+      const chkManualText = document.getElementById('chk-manual-text');
+      const chkManualPill = document.getElementById('chk-manual-pill');
+      const btnValidateClose = document.getElementById('btn-validate-close');
+
+      let activeFilter = 'ftab-all';
+
+      function filterOrders() {
+        const q = (search ? search.value : '').trim().toLowerCase();
+        cards.forEach((card) => {
+          const flt = card.dataset.filter || '';
+          const txt = ((card.dataset.bc || '') + ' ' + (card.dataset.invoice || '') + ' ' + (card.dataset.supplier || '') + ' ' + (card.dataset.dept || '')).toLowerCase();
+          const okSearch = !q || txt.includes(q);
+          let okTab = true;
+          if (activeFilter === 'ftab-tocontrol') okTab = flt === 'tocontrol';
+          else if (activeFilter === 'ftab-blocked') okTab = flt === 'blocked';
+          else if (activeFilter === 'ftab-closed') okTab = flt === 'closed';
+          card.hidden = !(okSearch && okTab);
+        });
+      }
+
+      tabs.forEach((t) => {
+        t.addEventListener('click', () => {
+          activeFilter = t.id;
+          tabs.forEach((el) => {
+            const sel = el.id === activeFilter;
+            el.setAttribute('aria-selected', sel ? 'true' : 'false');
+            el.classList.toggle('bg-surface', sel);
+            el.classList.toggle('text-on-surface', sel);
+            el.classList.toggle('shadow-sm', sel);
+            el.classList.toggle('text-on-surface-muted', !sel);
+            el.classList.toggle('hover:text-on-surface', !sel);
+          });
+          filterOrders();
+        });
+      });
+
+      if (search) search.addEventListener('input', filterOrders);
+
+      // Manual verification state remains pending on load until Finance inspects the PDF
+      if (btnInspectPdf) {
+        btnInspectPdf.addEventListener('click', () => {
+          if (pdfVerifyStatus) pdfVerifyStatus.textContent = 'Justificatif V1 examiné manuellement par Nadia Benali';
+          if (chkManualIcon) {
+            chkManualIcon.textContent = 'check_circle';
+            chkManualIcon.className = 'material-symbols-outlined text-[16px] text-status-approved shrink-0';
+          }
+          if (chkManualText) chkManualText.textContent = 'Justificatif de la facture courante vérifié manuellement (V1)';
+          if (chkManualPill) {
+            chkManualPill.textContent = 'Vérifié';
+            chkManualPill.className = 'px-1.5 py-0.5 rounded bg-status-approved-bg text-status-approved-text font-badge text-[11px] shrink-0';
+          }
+          if (btnValidateClose) btnValidateClose.disabled = false;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,679 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance — Gestion des budgets — tadbir</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#08695E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#06554C',
+        'selected-row': '#EAF3F0',
+        'accent': '#C77B40',
+        'accent-soft': '#FCF1E7',
+        'on-accent-soft': '#8F4E16',
+        'surface': '#FFFFFF',
+        'on-surface': '#202124',
+        'on-surface-muted': '#6B7280',
+        'sidebar': '#F7F8FA',
+        'nav-selected': '#E9EAEC',
+        'border': '#E5E7EB',
+        'border-subtle': '#F0F1F3',
+        'status-submitted': '#0D9488',
+        'status-submitted-bg': '#EFFAF8',
+        'status-submitted-text': '#08695E',
+        'status-submitted-border': '#CBE9E4',
+        'status-approved': '#2E9B56',
+        'status-approved-bg': '#EFFAF3',
+        'status-approved-text': '#1B6E3A',
+        'status-approved-border': '#CDEBD7',
+        'status-draft': '#C77B40',
+        'status-draft-bg': '#FCF1E7',
+        'status-draft-text': '#8F4E16',
+        'status-draft-border': '#F3D9C2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'nav': ['"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'reference': ['"Inter"', 'sans-serif'],
+        'badge': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'brand-display': ['38px', { lineHeight: '46px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'auth-title': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'lead': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'kpi-value': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'page-title': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'panel-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'table-title': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-amount': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-body': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item-active': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'button': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'kpi-label': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'reference': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'badge': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-transition': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-sidebar text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-sidebar" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Modern Top Navigation Shell: 56px Petroleum Green (Finance — Budgets active) -->
+    <header class="h-14 shrink-0 bg-primary text-on-primary px-xl flex items-center justify-between gap-xl border-b border-primary-hover">
+      <!-- Left: Custom Brand Mark / Static Company Name -->
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="flex items-center gap-sm">
+          <span class="w-7 h-7 inline-flex items-center justify-center shrink-0 text-on-primary" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M8.5 3.5H12V15.5C12 16.9 12.9 17.5 14.3 17.5H18.5V20.5H13.8C10.4 20.5 8.5 18.6 8.5 15.2V3.5Z" fill="currentColor"></path>
+              <path d="M4.5 8.5H7.2V11.5H4.5V8.5ZM13.3 8.5H19.5V11.5H13.3V8.5Z" fill="currentColor"></path>
+            </svg>
+          </span>
+          <span class="font-title text-panel-title text-on-primary tracking-tight" data-design-text-token="panel-title">tadbir</span>
+        </div>
+        <span class="text-on-primary/40 font-body text-panel-title select-none px-0.5" aria-hidden="true">/</span>
+        <div class="inline-flex items-center gap-xs px-sm py-1.5 text-on-primary font-nav text-nav-item-active whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">domain</span>
+          <span data-design-text-token="nav-item-active">Groupe Atlas</span>
+        </div>
+      </div>
+
+      <!-- Center: Finance Navigation Menu (Budgets active) -->
+      <nav aria-label="Navigation principale" class="flex items-center gap-xs">
+        <a href="#tableau-de-bord" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">space_dashboard</span>
+          <span data-design-text-token="nav-item">Tableau de bord</span>
+        </a>
+        <a href="#demandes-achat" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="nav-item">Demandes d’achat</span>
+          <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-accent-soft text-on-accent-soft font-badge text-badge tabular-nums" data-design-text-token="badge">14</span>
+        </a>
+        <a href="#commandes" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="nav-item">Commandes</span>
+        </a>
+        <a href="#budgets" aria-current="page" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md bg-on-primary/15 border border-on-primary/20 text-on-primary font-nav text-nav-item-active shadow-sm whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary" aria-hidden="true">pie_chart</span>
+          <span data-design-text-token="nav-item-active">Budgets</span>
+        </a>
+      </nav>
+
+      <!-- Right: Compact ⌘K + Utilities + Finance Profile -->
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" aria-label="Recherche rapide (⌘K)" class="inline-flex items-center gap-sm h-8 px-sm rounded-md border border-on-primary/20 bg-primary-hover/80 text-on-primary font-reference text-reference hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-primary text-on-primary border border-on-primary/25 font-caption text-caption">⌘K</kbd>
+        </button>
+        <button type="button" aria-label="Aide" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help_outline</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent ring-2 ring-primary" aria-hidden="true"></span>
+        </button>
+        <div class="h-5 w-px bg-on-primary/20 mx-xs" aria-hidden="true"></div>
+        <button type="button" class="inline-flex items-center gap-sm pl-xs pr-sm py-1 rounded-full hover:bg-on-primary/10 transition-colors duration-state-change ease-state-change">
+          <span class="w-7 h-7 rounded-full bg-surface text-primary font-nav text-nav-item-active inline-flex items-center justify-center shadow-sm" data-design-text-token="nav-item-active">NB</span>
+          <div class="text-left leading-tight">
+            <div class="font-nav text-nav-item-active text-on-primary whitespace-nowrap" data-design-text-token="nav-item-active">Nadia Benali</div>
+            <div class="font-caption text-caption text-on-primary/90 whitespace-nowrap" data-design-text-token="caption">Finance</div>
+          </div>
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Header & Management Actions -->
+    <div class="px-xl pt-lg pb-md flex items-center justify-between gap-lg">
+      <div class="min-w-0">
+        <h1 class="font-title text-page-title text-on-surface" data-design-text-token="page-title">Budgets</h1>
+        <p class="font-body text-table-body text-on-surface-muted mt-0.5" data-design-text-token="table-body">Pilotage des allocations et des engagements par département</p>
+      </div>
+      <div class="flex items-center gap-sm shrink-0">
+        <!-- Annual Fiscal Year Selector -->
+        <div class="inline-flex items-center gap-xs">
+          <label for="fiscal-year-select" class="font-reference text-reference text-on-surface-muted">Exercice</label>
+          <select id="fiscal-year-select" class="h-9 pl-sm pr-8 rounded-md border border-border bg-surface text-on-surface font-button text-button tabular-nums shadow-sm focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-xs h-9 px-md rounded-md border border-border bg-surface text-on-surface font-button text-button shadow-sm hover:bg-sidebar transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">ios_share</span>
+          <span data-design-text-token="button">Exporter</span>
+        </button>
+
+        <button type="button" class="inline-flex items-center gap-xs h-9 px-lg rounded-md bg-primary text-on-primary font-button text-button shadow-sm hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span data-design-text-token="button">Nouveau budget</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Financial Overview: 4 Compact KPI Blocks -->
+    <section aria-label="Synthèse financière annuelle" class="px-xl pb-md grid grid-cols-4 gap-lg items-stretch">
+      <!-- KPI 1: Budget alloué -->
+      <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+        <span class="w-9 h-9 rounded-md bg-nav-selected text-on-surface-muted inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Budget alloué</span>
+            <span class="font-caption text-caption text-on-surface-muted">TTC</span>
+          </div>
+          <div class="mt-0.5">
+            <span class="font-kpi text-kpi-value text-on-surface tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">1 200 000 MAD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 2: Budget engagé -->
+      <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+        <span class="w-9 h-9 rounded-md bg-status-submitted-bg text-status-submitted-text inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">pending_actions</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Budget engagé</span>
+            <span class="font-caption text-caption text-on-surface-muted">TTC</span>
+          </div>
+          <div class="mt-0.5">
+            <span class="font-kpi text-kpi-value text-status-submitted-text tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">280 000 MAD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 3: Budget consommé -->
+      <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+        <span class="w-9 h-9 rounded-md bg-selected-row text-primary inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Budget consommé</span>
+            <span class="font-caption text-caption text-on-surface-muted">TTC</span>
+          </div>
+          <div class="mt-0.5">
+            <span class="font-kpi text-kpi-value text-primary tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">540 000 MAD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI 4: Budget disponible -->
+      <div class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0">
+        <span class="w-9 h-9 rounded-md bg-status-approved-bg text-status-approved-text inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">savings</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted" data-design-text-token="kpi-label">Budget disponible</span>
+            <span class="font-caption text-caption text-on-surface-muted">TTC</span>
+          </div>
+          <div class="mt-0.5">
+            <span class="font-kpi text-kpi-value text-status-approved-text tabular-nums whitespace-nowrap" data-design-text-token="kpi-value">380 000 MAD</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Budget Visualization Section: 2 Complementary Charts -->
+    <section aria-label="Visualisation budgétaire" class="px-xl pb-md grid grid-cols-1 lg:grid-cols-[1fr_1.35fr] gap-lg items-stretch">
+      <!-- Left: Répartition du budget annuel (Donut) -->
+      <div class="bg-surface border border-border rounded-md shadow-sm p-lg flex flex-col justify-between gap-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Répartition du budget annuel</h2>
+          <span class="font-reference text-reference text-on-surface-muted tabular-nums">Exercice 2026</span>
+        </div>
+
+        <div class="flex items-center gap-xl">
+          <!-- Restrained SVG Donut Chart (r=54, C=339.29) -->
+          <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 140 140" class="w-36 h-36 -rotate-90" aria-label="Répartition du budget annuel : 45 % consommé, 23,3 % engagé, 31,7 % disponible">
+              <!-- Disponible: 31.7% (107.55) -->
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#E5E7EB" stroke-width="14"></circle>
+              <!-- Engagé: 23.3% (79.05) starting after 45% (152.68) -->
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#5BA49B" stroke-width="14" stroke-dasharray="79.05 260.24" stroke-dashoffset="-152.68"></circle>
+              <!-- Consommé: 45% (152.68) -->
+              <circle cx="70" cy="70" r="54" fill="none" stroke="#08695E" stroke-width="14" stroke-dasharray="152.68 186.61" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span class="font-kpi text-kpi-value text-on-surface tabular-nums">68,3 %</span>
+              <span class="font-caption text-caption text-on-surface-muted">Budget mobilisé</span>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="flex-1 flex flex-col gap-sm min-w-0">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-xs min-w-0">
+                <span class="w-2.5 h-2.5 rounded-sm bg-primary shrink-0" aria-hidden="true"></span>
+                <span class="font-body text-table-body text-on-surface">Consommé</span>
+              </div>
+              <span class="font-table text-table-body text-on-surface tabular-nums whitespace-nowrap">540 000 MAD · 45 %</span>
+            </div>
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-xs min-w-0">
+                <span class="w-2.5 h-2.5 rounded-sm bg-status-submitted/55 shrink-0" aria-hidden="true"></span>
+                <span class="font-body text-table-body text-on-surface">Engagé</span>
+              </div>
+              <span class="font-table text-table-body text-on-surface tabular-nums whitespace-nowrap">280 000 MAD · 23,3 %</span>
+            </div>
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-xs min-w-0">
+                <span class="w-2.5 h-2.5 rounded-sm bg-border shrink-0" aria-hidden="true"></span>
+                <span class="font-body text-table-body text-on-surface-muted">Disponible</span>
+              </div>
+              <span class="font-table text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">380 000 MAD · 31,7 %</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Utilisation par département (Horizontal Stacked Bars) -->
+      <div class="bg-surface border border-border rounded-md shadow-sm p-lg flex flex-col justify-between gap-md">
+        <div class="flex items-center justify-between">
+          <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Utilisation par département</h2>
+          <div class="flex items-center gap-md font-caption text-caption text-on-surface-muted">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-primary" aria-hidden="true"></span>Consommé</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-status-submitted/55" aria-hidden="true"></span>Engagé</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-border" aria-hidden="true"></span>Disponible</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <!-- Ingénierie: 60% consumed, 15% committed -> 75,0 % -->
+          <div class="grid grid-cols-[135px_1fr_54px] items-center gap-md">
+            <span class="font-table text-table-body text-on-surface truncate">Ingénierie</span>
+            <div class="h-2.5 rounded-full bg-border overflow-hidden flex">
+              <div class="h-full bg-primary w-3/5" title="Consommé : 120 000 MAD"></div>
+              <div class="h-full bg-status-submitted/55 w-[15%]" title="Engagé : 30 000 MAD"></div>
+            </div>
+            <span class="font-table text-caption text-on-surface text-right tabular-nums">75,0 %</span>
+          </div>
+
+          <!-- Informatique & SI: 42.9% consumed, 25.7% committed -> 68,6 % -->
+          <div class="grid grid-cols-[135px_1fr_54px] items-center gap-md">
+            <span class="font-table text-table-body text-on-surface truncate">Informatique &amp; SI</span>
+            <div class="h-2.5 rounded-full bg-border overflow-hidden flex">
+              <div class="h-full bg-primary w-[42.9%]" title="Consommé : 150 000 MAD"></div>
+              <div class="h-full bg-status-submitted/55 w-[25.7%]" title="Engagé : 90 000 MAD"></div>
+            </div>
+            <span class="font-table text-caption text-on-surface text-right tabular-nums">68,6 %</span>
+          </div>
+
+          <!-- Production: 43.3% consumed, 33.3% committed -> 76,7 % -->
+          <div class="grid grid-cols-[135px_1fr_54px] items-center gap-md">
+            <span class="font-table text-table-body text-on-surface truncate">Production</span>
+            <div class="h-2.5 rounded-full bg-border overflow-hidden flex">
+              <div class="h-full bg-primary w-[43.3%]" title="Consommé : 130 000 MAD"></div>
+              <div class="h-full bg-status-submitted/55 w-[33.4%]" title="Engagé : 100 000 MAD"></div>
+            </div>
+            <span class="font-table text-caption text-on-surface text-right tabular-nums">76,7 %</span>
+          </div>
+
+          <!-- Marketing: 40% consumed, 13.3% committed -> 53,3 % -->
+          <div class="grid grid-cols-[135px_1fr_54px] items-center gap-md">
+            <span class="font-table text-table-body text-on-surface truncate">Marketing</span>
+            <div class="h-2.5 rounded-full bg-border overflow-hidden flex">
+              <div class="h-full bg-primary w-2/5" title="Consommé : 60 000 MAD"></div>
+              <div class="h-full bg-status-submitted/55 w-[13.3%]" title="Engagé : 20 000 MAD"></div>
+            </div>
+            <span class="font-table text-caption text-on-surface text-right tabular-nums">53,3 %</span>
+          </div>
+
+          <!-- Services généraux: 40% consumed, 20% committed -> 60,0 % -->
+          <div class="grid grid-cols-[135px_1fr_54px] items-center gap-md">
+            <span class="font-table text-table-body text-on-surface truncate">Services généraux</span>
+            <div class="h-2.5 rounded-full bg-border overflow-hidden flex">
+              <div class="h-full bg-primary w-2/5" title="Consommé : 80 000 MAD"></div>
+              <div class="h-full bg-status-submitted/55 w-1/5" title="Engagé : 40 000 MAD"></div>
+            </div>
+            <span class="font-table text-caption text-on-surface text-right tabular-nums">60,0 %</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Annual Department Budgets Table -->
+    <main class="flex-1 px-xl pb-xl min-w-0">
+      <div class="bg-surface border border-border rounded-md shadow-sm flex flex-col">
+
+        <!-- Table Toolbar -->
+        <div class="px-lg py-md border-b border-border flex items-center justify-between gap-lg flex-wrap">
+          <div class="flex items-center gap-sm">
+            <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Budgets par département</h2>
+            <span id="budget-count-label" class="font-reference text-reference text-on-surface-muted tabular-nums">5 budgets · Exercice 2026</span>
+          </div>
+
+          <div class="flex items-center gap-sm flex-wrap">
+            <div class="relative w-64">
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="dept-search" type="search" aria-label="Rechercher un département" placeholder="Rechercher un département…" class="w-full h-8 pl-8 pr-sm rounded-md border border-border bg-sidebar text-on-surface placeholder:text-on-surface-muted font-body text-table-body focus:bg-surface focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            </div>
+
+            <label for="dept-filter" class="sr-only">Filtrer par département</label>
+            <select id="dept-filter" class="h-8 pl-sm pr-8 rounded-md border border-border bg-surface text-on-surface font-body text-table-body focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              <option value="all">Tous les départements</option>
+              <option value="Ingénierie">Ingénierie</option>
+              <option value="Informatique &amp; SI">Informatique &amp; SI</option>
+              <option value="Production">Production</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Services généraux">Services généraux</option>
+            </select>
+
+            <label for="dept-sort" class="sr-only">Trier les budgets</label>
+            <select id="dept-sort" class="h-8 pl-sm pr-8 rounded-md border border-border bg-surface text-on-surface font-body text-table-body focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+              <option value="name-asc">Trier : Département (A–Z)</option>
+              <option value="alloc-desc">Trier : Alloué (décroissant)</option>
+              <option value="util-desc">Trier : Utilisation (décroissante)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="bg-sidebar border-b border-border text-on-surface-muted">
+                <th scope="col" class="py-sm px-lg font-label text-table-header">Département</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header">Exercice</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header text-right">Alloué</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header text-right">Engagé</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header text-right">Consommé</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header text-right">Disponible</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header">Utilisation</th>
+                <th scope="col" class="py-sm px-lg font-label text-table-header text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="budget-tbody" class="divide-y divide-border-subtle">
+              <!-- Row 1: Ingénierie -->
+              <tr data-dept="Ingénierie" data-alloc="200000" data-util="75.0" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change">
+                <td class="py-sm px-lg font-table text-table-title text-on-surface">Ingénierie</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums">2026</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">200 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-body text-status-submitted-text text-right tabular-nums whitespace-nowrap">30 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-body text-primary text-right tabular-nums whitespace-nowrap">120 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-amount text-status-approved-text text-right tabular-nums whitespace-nowrap">50 000 MAD</td>
+                <td class="py-sm px-md">
+                  <div class="flex items-center gap-sm min-w-32">
+                    <div class="flex-1 h-1.5 rounded-full bg-border overflow-hidden flex">
+                      <div class="h-full bg-primary w-3/5"></div>
+                      <div class="h-full bg-status-submitted/55 w-[15%]"></div>
+                    </div>
+                    <span class="font-table text-caption text-on-surface tabular-nums w-11 text-right">75,0 %</span>
+                  </div>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Ingénierie" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-52 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter le budget</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier l’allocation</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Historique des modifications</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 2: Informatique & SI -->
+              <tr data-dept="Informatique &amp; SI" data-alloc="350000" data-util="68.6" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change">
+                <td class="py-sm px-lg font-table text-table-title text-on-surface">Informatique &amp; SI</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums">2026</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">350 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-body text-status-submitted-text text-right tabular-nums whitespace-nowrap">90 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-body text-primary text-right tabular-nums whitespace-nowrap">150 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-amount text-status-approved-text text-right tabular-nums whitespace-nowrap">110 000 MAD</td>
+                <td class="py-sm px-md">
+                  <div class="flex items-center gap-sm min-w-32">
+                    <div class="flex-1 h-1.5 rounded-full bg-border overflow-hidden flex">
+                      <div class="h-full bg-primary w-[42.9%]"></div>
+                      <div class="h-full bg-status-submitted/55 w-[25.7%]"></div>
+                    </div>
+                    <span class="font-table text-caption text-on-surface tabular-nums w-11 text-right">68,6 %</span>
+                  </div>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Informatique &amp; SI" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-52 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter le budget</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier l’allocation</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Historique des modifications</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 3: Production -->
+              <tr data-dept="Production" data-alloc="300000" data-util="76.7" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change">
+                <td class="py-sm px-lg font-table text-table-title text-on-surface">Production</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums">2026</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">300 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-body text-status-submitted-text text-right tabular-nums whitespace-nowrap">100 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-body text-primary text-right tabular-nums whitespace-nowrap">130 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-amount text-status-approved-text text-right tabular-nums whitespace-nowrap">70 000 MAD</td>
+                <td class="py-sm px-md">
+                  <div class="flex items-center gap-sm min-w-32">
+                    <div class="flex-1 h-1.5 rounded-full bg-border overflow-hidden flex">
+                      <div class="h-full bg-primary w-[43.3%]"></div>
+                      <div class="h-full bg-status-submitted/55 w-[33.4%]"></div>
+                    </div>
+                    <span class="font-table text-caption text-on-surface tabular-nums w-11 text-right">76,7 %</span>
+                  </div>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Production" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-52 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter le budget</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier l’allocation</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Historique des modifications</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 4: Marketing -->
+              <tr data-dept="Marketing" data-alloc="150000" data-util="53.3" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change">
+                <td class="py-sm px-lg font-table text-table-title text-on-surface">Marketing</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums">2026</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">150 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-body text-status-submitted-text text-right tabular-nums whitespace-nowrap">20 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-body text-primary text-right tabular-nums whitespace-nowrap">60 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-amount text-status-approved-text text-right tabular-nums whitespace-nowrap">70 000 MAD</td>
+                <td class="py-sm px-md">
+                  <div class="flex items-center gap-sm min-w-32">
+                    <div class="flex-1 h-1.5 rounded-full bg-border overflow-hidden flex">
+                      <div class="h-full bg-primary w-2/5"></div>
+                      <div class="h-full bg-status-submitted/55 w-[13.3%]"></div>
+                    </div>
+                    <span class="font-table text-caption text-on-surface tabular-nums w-11 text-right">53,3 %</span>
+                  </div>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Marketing" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-52 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter le budget</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier l’allocation</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Historique des modifications</button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 5: Services généraux -->
+              <tr data-dept="Services généraux" data-alloc="200000" data-util="60.0" class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change">
+                <td class="py-sm px-lg font-table text-table-title text-on-surface">Services généraux</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums">2026</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">200 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-body text-status-submitted-text text-right tabular-nums whitespace-nowrap">40 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-body text-primary text-right tabular-nums whitespace-nowrap">80 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-amount text-status-approved-text text-right tabular-nums whitespace-nowrap">80 000 MAD</td>
+                <td class="py-sm px-md">
+                  <div class="flex items-center gap-sm min-w-32">
+                    <div class="flex-1 h-1.5 rounded-full bg-border overflow-hidden flex">
+                      <div class="h-full bg-primary w-2/5"></div>
+                      <div class="h-full bg-status-submitted/55 w-1/5"></div>
+                    </div>
+                    <span class="font-table text-caption text-on-surface tabular-nums w-11 text-right">60,0 %</span>
+                  </div>
+                </td>
+                <td class="py-sm px-lg text-right relative">
+                  <button type="button" aria-label="Actions pour Services généraux" aria-haspopup="menu" class="row-menu-btn inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+                  </button>
+                  <div hidden role="menu" class="row-menu-dropdown absolute right-6 top-10 z-20 w-52 rounded-md border border-border bg-surface shadow-md py-1 text-left">
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Consulter le budget</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Modifier l’allocation</button>
+                    <button type="button" role="menuitem" class="w-full px-md py-1.5 text-left font-body text-table-body text-on-surface hover:bg-sidebar">Historique des modifications</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-sidebar/60 border-t border-border">
+                <td class="py-sm px-lg font-label text-table-header text-on-surface">Total exercice 2026</td>
+                <td class="py-sm px-md font-reference text-reference text-on-surface-muted tabular-nums">5 budgets</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">1 200 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-amount text-status-submitted-text text-right tabular-nums whitespace-nowrap">280 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-amount text-primary text-right tabular-nums whitespace-nowrap">540 000 MAD</td>
+                <td class="py-sm px-md font-table text-table-amount text-status-approved-text text-right tabular-nums whitespace-nowrap">380 000 MAD</td>
+                <td class="py-sm px-md font-table text-caption text-on-surface tabular-nums">68,3 % mobilisé</td>
+                <td class="py-sm px-lg"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tbody = document.getElementById('budget-tbody');
+      if (!tbody) return;
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      const searchInput = document.getElementById('dept-search');
+      const deptFilter = document.getElementById('dept-filter');
+      const deptSort = document.getElementById('dept-sort');
+      const countLabel = document.getElementById('budget-count-label');
+
+      function applyFilters() {
+        const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        const flt = deptFilter ? deptFilter.value : 'all';
+        let visible = 0;
+        rows.forEach((row) => {
+          const dept = row.dataset.dept || '';
+          const okSearch = !q || dept.toLowerCase().includes(q);
+          const okDept = flt === 'all' || dept === flt;
+          const show = okSearch && okDept;
+          row.hidden = !show;
+          if (show) visible += 1;
+        });
+        if (countLabel) {
+          countLabel.textContent = visible + (visible > 1 ? ' budgets' : ' budget') + ' · Exercice 2026';
+        }
+      }
+
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+      if (deptFilter) deptFilter.addEventListener('change', applyFilters);
+
+      if (deptSort) {
+        deptSort.addEventListener('change', () => {
+          const val = deptSort.value;
+          const sorted = [...rows].sort((a, b) => {
+            if (val === 'alloc-desc') return (parseInt(b.dataset.alloc || '0', 10) - parseInt(a.dataset.alloc || '0', 10));
+            if (val === 'util-desc') return (parseFloat(b.dataset.util || '0') - parseFloat(a.dataset.util || '0'));
+            return (a.dataset.dept || '').localeCompare(b.dataset.dept || '');
+          });
+          sorted.forEach((r) => tbody.appendChild(r));
+        });
+      }
+
+      function closeAllMenus() {
+        document.querySelectorAll('.row-menu-dropdown').forEach((m) => { m.hidden = true; });
+      }
+
+      document.querySelectorAll('.row-menu-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const menu = btn.nextElementSibling;
+          const wasHidden = menu ? menu.hidden : true;
+          closeAllMenus();
+          if (menu) menu.hidden = !wasHidden;
+        });
+      });
+
+      document.addEventListener('click', closeAllMenus);
+    })();
+  </script>
+
+
+</body></html>

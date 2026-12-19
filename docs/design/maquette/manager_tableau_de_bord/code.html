@@ -1,0 +1,701 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manager — Tableau de bord — tadbir</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#08695E',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#06554C',
+        'selected-row': '#EAF3F0',
+        'accent': '#C77B40',
+        'accent-soft': '#FCF1E7',
+        'on-accent-soft': '#8F4E16',
+        'surface': '#FFFFFF',
+        'on-surface': '#202124',
+        'on-surface-muted': '#6B7280',
+        'sidebar': '#F7F8FA',
+        'nav-selected': '#E9EAEC',
+        'border': '#E5E7EB',
+        'border-subtle': '#F0F1F3',
+        'status-submitted': '#0D9488',
+        'status-submitted-bg': '#EFFAF8',
+        'status-submitted-text': '#08695E',
+        'status-submitted-border': '#CBE9E4',
+        'status-approved': '#2E9B56',
+        'status-approved-bg': '#EFFAF3',
+        'status-approved-text': '#1B6E3A',
+        'status-approved-border': '#CDEBD7',
+        'status-draft': '#C77B40',
+        'status-draft-bg': '#FCF1E7',
+        'status-draft-text': '#8F4E16',
+        'status-draft-border': '#F3D9C2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+      },
+      fontFamily: {
+        'kpi': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'table': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'nav': ['"Inter"', 'sans-serif'],
+        'button': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'reference': ['"Inter"', 'sans-serif'],
+        'badge': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'brand-display': ['38px', { lineHeight: '46px', letterSpacing: '-0.6px', fontWeight: '500' }],
+        'auth-title': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'lead': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'kpi-value': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'page-title': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'panel-title': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'table-title': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-amount': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'table-body': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'nav-item-active': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'button': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'kpi-label': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'table-header': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'reference': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'badge': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'caption': ['12px', { lineHeight: '14px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'panel-transition': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-sidebar text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-sidebar" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Modern Top Navigation Shell: 56px Petroleum Green (Manager — Tableau de bord active) -->
+    <header class="h-14 shrink-0 bg-primary text-on-primary px-xl flex items-center justify-between gap-xl border-b border-primary-hover">
+      <!-- Left: Custom Brand Mark / Static Company Name -->
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="flex items-center gap-sm">
+          <span class="w-7 h-7 inline-flex items-center justify-center shrink-0 text-on-primary" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M8.5 3.5H12V15.5C12 16.9 12.9 17.5 14.3 17.5H18.5V20.5H13.8C10.4 20.5 8.5 18.6 8.5 15.2V3.5Z" fill="currentColor"></path>
+              <path d="M4.5 8.5H7.2V11.5H4.5V8.5ZM13.3 8.5H19.5V11.5H13.3V8.5Z" fill="currentColor"></path>
+            </svg>
+          </span>
+          <span class="font-title text-panel-title text-on-primary tracking-tight" data-design-text-token="panel-title">tadbir</span>
+        </div>
+        <span class="text-on-primary/40 font-body text-panel-title select-none px-0.5" aria-hidden="true">/</span>
+        <div class="inline-flex items-center gap-xs px-sm py-1.5 text-on-primary font-nav text-nav-item-active whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">domain</span>
+          <span data-design-text-token="nav-item-active">Groupe Atlas</span>
+        </div>
+      </div>
+
+      <!-- Center: Manager Navigation Menu (Tableau de bord active, No Budgets/Fournisseurs) -->
+      <nav aria-label="Navigation principale" class="flex items-center gap-xs">
+        <a href="#tableau-de-bord" aria-current="page" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md bg-on-primary/15 border border-on-primary/20 text-on-primary font-nav text-nav-item-active shadow-sm whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary" aria-hidden="true">space_dashboard</span>
+          <span data-design-text-token="nav-item-active">Tableau de bord</span>
+        </a>
+        <a href="#demandes-achat" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="nav-item">Demandes d’achat</span>
+          <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-full bg-accent-soft text-on-accent-soft font-badge text-badge tabular-nums" data-design-text-token="badge">12</span>
+        </a>
+        <a href="#commandes" class="inline-flex items-center gap-xs px-sm py-1.5 rounded-md text-on-primary/85 font-nav text-nav-item hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change whitespace-nowrap">
+          <span class="material-symbols-outlined text-[16px] text-on-primary/80" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="nav-item">Commandes</span>
+        </a>
+      </nav>
+
+      <!-- Right: Compact ⌘K + Utilities + Manager Profile -->
+      <div class="flex items-center gap-sm shrink-0">
+        <button type="button" aria-label="Recherche rapide (⌘K)" class="inline-flex items-center gap-sm h-8 px-sm rounded-md border border-on-primary/20 bg-primary-hover/80 text-on-primary font-reference text-reference hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">search</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-primary text-on-primary border border-on-primary/25 font-caption text-caption">⌘K</kbd>
+        </button>
+        <button type="button" aria-label="Aide" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">help_outline</span>
+        </button>
+        <button type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded-full text-on-primary/90 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent ring-2 ring-primary" aria-hidden="true"></span>
+        </button>
+        <div class="h-5 w-px bg-on-primary/20 mx-xs" aria-hidden="true"></div>
+        <button type="button" class="inline-flex items-center gap-sm pl-xs pr-sm py-1 rounded-full hover:bg-on-primary/10 transition-colors duration-state-change ease-state-change">
+          <span class="w-7 h-7 rounded-full bg-surface text-primary font-nav text-nav-item-active inline-flex items-center justify-center shadow-sm" data-design-text-token="nav-item-active">KT</span>
+          <div class="text-left leading-tight">
+            <div class="font-nav text-nav-item-active text-on-primary whitespace-nowrap" data-design-text-token="nav-item-active">Karim Tazi</div>
+            <div class="font-caption text-caption text-on-primary/90 whitespace-nowrap" data-design-text-token="caption">Manager · Département Ingénierie</div>
+          </div>
+          <span class="material-symbols-outlined text-[15px] text-on-primary/90" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Compact Page Header (No department selector) -->
+    <div class="px-xl pt-lg pb-md flex items-center justify-between gap-lg">
+      <div class="min-w-0">
+        <h1 class="font-title text-page-title text-on-surface" data-design-text-token="page-title">Tableau de bord</h1>
+        <p class="font-body text-table-body text-on-surface-muted mt-0.5" data-design-text-token="table-body">Suivi des besoins et des commandes du département Ingénierie</p>
+      </div>
+      <div class="flex items-center gap-sm shrink-0">
+        <div class="inline-flex items-center gap-xs">
+          <label for="fiscal-year-select" class="font-reference text-reference text-on-surface-muted">Exercice :</label>
+          <select id="fiscal-year-select" class="h-9 pl-sm pr-8 rounded-md border border-border bg-surface text-on-surface font-button text-button tabular-nums shadow-sm focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+          </select>
+        </div>
+
+        <a href="#nouvelle-demande" class="inline-flex items-center gap-xs h-9 px-lg rounded-md bg-primary text-on-primary font-button text-button shadow-sm hover:bg-primary-hover transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span data-design-text-token="button">Nouvelle demande</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- KPI Overview: 4 Compact KPI Blocks -->
+    <section aria-label="Indicateurs du département Ingénierie" class="px-xl pb-md grid grid-cols-4 gap-lg items-stretch">
+      <!-- KPI 1: Brouillons à soumettre -->
+      <a href="#demandes-achat?statut=brouillon" class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0 hover:border-primary/40 transition-colors duration-state-change ease-state-change group">
+        <span class="w-9 h-9 rounded-md bg-nav-selected text-on-surface-muted inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_note</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted truncate" data-design-text-token="kpi-label">Brouillons à soumettre</span>
+            <span class="material-symbols-outlined text-[15px] text-on-surface-muted group-hover:text-primary transition-colors duration-state-change ease-state-change" aria-hidden="true">arrow_forward</span>
+          </div>
+          <div class="mt-0.5">
+            <span class="font-kpi text-kpi-value text-on-surface tabular-nums" data-design-text-token="kpi-value">2 demandes</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- KPI 2: En attente de décision -->
+      <a href="#demandes-achat?statut=soumise" class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0 hover:border-primary/40 transition-colors duration-state-change ease-state-change group">
+        <span class="w-9 h-9 rounded-md bg-status-submitted-bg text-status-submitted-text inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hourglass_top</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted truncate" data-design-text-token="kpi-label">En attente de décision</span>
+            <span class="material-symbols-outlined text-[15px] text-on-surface-muted group-hover:text-primary transition-colors duration-state-change ease-state-change" aria-hidden="true">arrow_forward</span>
+          </div>
+          <div class="mt-0.5">
+            <span class="font-kpi text-kpi-value text-status-submitted-text tabular-nums" data-design-text-token="kpi-value">3 demandes</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- KPI 3: Réceptions à confirmer -->
+      <a href="#commandes?statut=a-receptionner" class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0 hover:border-primary/40 transition-colors duration-state-change ease-state-change group">
+        <span class="w-9 h-9 rounded-md bg-selected-row text-primary inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted truncate" data-design-text-token="kpi-label">Réceptions à confirmer</span>
+            <span class="material-symbols-outlined text-[15px] text-on-surface-muted group-hover:text-primary transition-colors duration-state-change ease-state-change" aria-hidden="true">arrow_forward</span>
+          </div>
+          <div class="mt-0.5">
+            <span class="font-kpi text-kpi-value text-primary tabular-nums" data-design-text-token="kpi-value">2 commandes</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- KPI 4: Non-conformités ouvertes -->
+      <a href="#commandes?statut=non-conformite" class="bg-surface border border-border rounded-md shadow-sm px-lg py-md flex items-center gap-md min-w-0 hover:border-primary/40 transition-colors duration-state-change ease-state-change group">
+        <span class="w-9 h-9 rounded-md bg-accent-soft text-on-accent-soft inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">report_problem</span>
+        </span>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-kpi-label text-on-surface-muted truncate" data-design-text-token="kpi-label">Non-conformités ouvertes</span>
+            <span class="material-symbols-outlined text-[15px] text-on-surface-muted group-hover:text-primary transition-colors duration-state-change ease-state-change" aria-hidden="true">arrow_forward</span>
+          </div>
+          <div class="mt-0.5">
+            <span class="font-kpi text-kpi-value text-on-accent-soft tabular-nums" data-design-text-token="kpi-value">1 commande</span>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-xl pb-xl flex flex-col gap-md min-w-0">
+
+      <!-- Asymmetric Two-Column Operational Section (~65% / 35%) -->
+      <section aria-label="Actions prioritaires et suivi des demandes" class="grid grid-cols-1 lg:grid-cols-[1.85fr_1fr] gap-lg items-stretch">
+
+        <!-- Left (65%): Actions prioritaires -->
+        <div class="bg-surface border border-border rounded-md shadow-sm flex flex-col">
+          <div class="px-lg py-md border-b border-border flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Actions prioritaires</h2>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-border bg-sidebar text-on-surface-muted font-badge text-badge tabular-nums" data-design-text-token="badge">5 éléments</span>
+            </div>
+            <span class="font-caption text-caption text-on-surface-muted">Département Ingénierie</span>
+          </div>
+
+          <div class="divide-y divide-border-subtle flex-1 flex flex-col justify-center">
+            <!-- Row 1: Manager action -->
+            <a href="#demandes-achat?statut=brouillon" class="px-lg py-md flex items-center justify-between gap-md hover:bg-sidebar/80 transition-colors duration-state-change ease-state-change group">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="w-8 h-8 rounded-md bg-selected-row border border-status-submitted-border text-primary inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">edit_document</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Demandes en brouillon à finaliser</div>
+                  <div class="font-caption text-caption text-on-surface-muted">Compléter les informations et soumettre à Finance.</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-md shrink-0">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge tabular-nums" data-design-text-token="badge">2 demandes</span>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-muted group-hover:text-primary transition-colors duration-state-change ease-state-change" aria-hidden="true">chevron_right</span>
+              </div>
+            </a>
+
+            <!-- Row 2: Manager action -->
+            <a href="#commandes?statut=a-receptionner" class="px-lg py-md flex items-center justify-between gap-md hover:bg-sidebar/80 transition-colors duration-state-change ease-state-change group">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="w-8 h-8 rounded-md bg-selected-row border border-status-submitted-border text-primary inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">inventory</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Commandes à réceptionner</div>
+                  <div class="font-caption text-caption text-on-surface-muted">Vérifier la conformité des articles livrés.</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-md shrink-0">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge tabular-nums" data-design-text-token="badge">2 commandes</span>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-muted group-hover:text-primary transition-colors duration-state-change ease-state-change" aria-hidden="true">chevron_right</span>
+              </div>
+            </a>
+
+            <!-- Row 3: Awaiting Buyer resolution -->
+            <a href="#commandes?statut=non-conformite" class="px-lg py-md flex items-center justify-between gap-md hover:bg-sidebar/80 transition-colors duration-state-change ease-state-change group">
+              <div class="flex items-center gap-md min-w-0">
+                <span class="w-8 h-8 rounded-md bg-accent-soft border border-accent/40 text-on-accent-soft inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[17px]" aria-hidden="true">report_problem</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-sm flex-wrap">
+                    <span class="font-table text-table-title text-on-surface" data-design-text-token="table-title">Non-conformité ouverte</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-border bg-sidebar text-on-surface-muted font-badge text-badge" data-design-text-token="badge">Suivi Achats</span>
+                  </div>
+                  <div class="font-caption text-caption text-on-surface-muted">Consulter le suivi de la résolution par les Achats.</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-md shrink-0">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-accent/40 bg-accent-soft text-on-accent-soft font-badge text-badge tabular-nums" data-design-text-token="badge">1 commande</span>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-muted group-hover:text-primary transition-colors duration-state-change ease-state-change" aria-hidden="true">chevron_right</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right (35%): Suivi des demandes -->
+        <div class="bg-surface border border-border rounded-md shadow-sm p-lg flex flex-col justify-between gap-md">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Suivi des demandes</h2>
+            <span class="font-reference text-reference text-on-surface-muted tabular-nums">Exercice 2026</span>
+          </div>
+
+          <div class="flex items-center gap-lg">
+            <!-- Restrained SVG Donut Chart (r=54, C=339.29) -->
+            <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 140 140" class="w-32 h-32 -rotate-90" aria-label="Répartition des 12 demandes : 4 approuvées, 3 soumises, 2 brouillons, 1 refusée, 1 annulée, 1 clôturée">
+                <!-- Base ring: Brouillons 2/12 (16.7% = 56.55) -->
+                <circle cx="70" cy="70" r="54" fill="none" stroke="#D1D5DB" stroke-width="14"></circle>
+                <!-- Clôturées: 1/12 (28.27) starting after 9/12 (254.47) -->
+                <circle cx="70" cy="70" r="54" fill="none" stroke="#2E9B56" stroke-width="14" stroke-dasharray="28.27 311.02" stroke-dashoffset="-254.47"></circle>
+                <!-- Annulées: 1/12 (28.27) starting after 8/12 (226.19) -->
+                <circle cx="70" cy="70" r="54" fill="none" stroke="#9CA3AF" stroke-width="14" stroke-dasharray="28.27 311.02" stroke-dashoffset="-226.19"></circle>
+                <!-- Refusées: 1/12 (28.27) starting after 7/12 (197.92) -->
+                <circle cx="70" cy="70" r="54" fill="none" stroke="#C77B40" stroke-width="14" stroke-dasharray="28.27 311.02" stroke-dashoffset="-197.92"></circle>
+                <!-- Soumises: 3/12 (84.82) starting after 4/12 (113.10) -->
+                <circle cx="70" cy="70" r="54" fill="none" stroke="#5BA49B" stroke-width="14" stroke-dasharray="84.82 254.47" stroke-dashoffset="-113.10"></circle>
+                <!-- Approuvées: 4/12 (113.10) -->
+                <circle cx="70" cy="70" r="54" fill="none" stroke="#08695E" stroke-width="14" stroke-dasharray="113.10 226.19" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-sm">
+                <span class="font-kpi text-panel-title text-on-surface tabular-nums">12</span>
+                <span class="font-caption text-caption text-on-surface-muted">demandes</span>
+              </div>
+            </div>
+
+            <!-- Legend (6 statuses in compact 2-column grid or clean list) -->
+            <div class="flex-1 flex flex-col gap-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-xs min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-primary shrink-0" aria-hidden="true"></span>
+                  <span class="font-body text-caption text-on-surface truncate">Approuvées</span>
+                </div>
+                <span class="font-table text-caption text-on-surface tabular-nums">4</span>
+              </div>
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-xs min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-status-submitted/55 shrink-0" aria-hidden="true"></span>
+                  <span class="font-body text-caption text-on-surface truncate">Soumises</span>
+                </div>
+                <span class="font-table text-caption text-on-surface tabular-nums">3</span>
+              </div>
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-xs min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-border shrink-0" aria-hidden="true"></span>
+                  <span class="font-body text-caption text-on-surface-muted truncate">Brouillons</span>
+                </div>
+                <span class="font-table text-caption text-on-surface-muted tabular-nums">2</span>
+              </div>
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-xs min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-accent shrink-0" aria-hidden="true"></span>
+                  <span class="font-body text-caption text-on-surface truncate">Refusées</span>
+                </div>
+                <span class="font-table text-caption text-on-accent-soft tabular-nums">1</span>
+              </div>
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-xs min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-on-surface-muted/60 shrink-0" aria-hidden="true"></span>
+                  <span class="font-body text-caption text-on-surface-muted truncate">Annulées</span>
+                </div>
+                <span class="font-table text-caption text-on-surface-muted tabular-nums">1</span>
+              </div>
+              <div class="flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-xs min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-status-approved shrink-0" aria-hidden="true"></span>
+                  <span class="font-body text-caption text-on-surface truncate">Clôturées</span>
+                </div>
+                <span class="font-table text-caption text-status-approved-text tabular-nums">1</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-sm border-t border-border-subtle flex items-center justify-between">
+            <span class="font-caption text-caption text-on-surface-muted">Département Ingénierie</span>
+            <a href="#demandes-achat" class="inline-flex items-center gap-1 font-button text-button text-primary hover:text-primary-hover transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="button">Consulter mes demandes</span>
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Purchase Requests Table -->
+      <section aria-label="Demandes d&#39;achat récentes" class="bg-surface border border-border rounded-md shadow-sm flex flex-col">
+        <div class="px-lg py-md border-b border-border flex items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Demandes d&#39;achat récentes</h2>
+            <span class="font-caption text-caption text-on-surface-muted">Les montants renseignés sont des estimations indicatives avant traitement Achats.</span>
+          </div>
+          <a href="#demandes-achat" class="inline-flex items-center gap-1 font-button text-button text-primary hover:text-primary-hover transition-colors duration-state-change ease-state-change shrink-0">
+            <span data-design-text-token="button">Voir toutes les demandes</span>
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="bg-sidebar border-b border-border text-on-surface-muted">
+                <th scope="col" class="py-sm px-lg font-label text-table-header">Référence</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header">Objet</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header">Date</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header text-right">Montant estimé TTC</th>
+                <th scope="col" class="py-sm px-md font-label text-table-header">Statut</th>
+                <th scope="col" class="py-sm px-lg font-label text-table-header text-right"><span class="sr-only">Détails</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border-subtle">
+              <!-- Row 1: DA-2026-0048 -->
+              <tr class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">DA-2026-0048</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Renouvellement postes d&#39;ingénierie</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">20 janv. 2026</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">23 000 MAD TTC</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge whitespace-nowrap" data-design-text-token="badge">Soumise</span>
+                </td>
+                <td class="py-sm px-lg text-right">
+                  <a href="#demandes-achat?id=DA-2026-0048" aria-label="Consulter DA-2026-0048" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-primary transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                  </a>
+                </td>
+              </tr>
+
+              <!-- Row 2: DA-2026-0049 -->
+              <tr class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">DA-2026-0049</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Équipements labo mesures thermiques</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">21 janv. 2026</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">19 400 MAD TTC</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-dashed border-border bg-nav-selected/70 text-on-surface font-badge text-badge whitespace-nowrap" data-design-text-token="badge">Brouillon</span>
+                </td>
+                <td class="py-sm px-lg text-right">
+                  <a href="#demandes-achat?id=DA-2026-0049" aria-label="Consulter DA-2026-0049" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-primary transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                  </a>
+                </td>
+              </tr>
+
+              <!-- Row 3: DA-2026-0046 -->
+              <tr class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">DA-2026-0046</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Licences CAO SolidWorks</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">18 janv. 2026</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">16 500 MAD TTC</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-status-submitted-border bg-status-submitted-bg text-status-submitted-text font-badge text-badge whitespace-nowrap" data-design-text-token="badge">Soumise</span>
+                </td>
+                <td class="py-sm px-lg text-right">
+                  <a href="#demandes-achat?id=DA-2026-0046" aria-label="Consulter DA-2026-0046" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-primary transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                  </a>
+                </td>
+              </tr>
+
+              <!-- Row 4: DA-2026-0044 -->
+              <tr class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">DA-2026-0044</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Imprimante 3D résine industrielle</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">14 janv. 2026</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">38 500 MAD TTC</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge whitespace-nowrap" data-design-text-token="badge">Approuvée</span>
+                </td>
+                <td class="py-sm px-lg text-right">
+                  <a href="#demandes-achat?id=DA-2026-0044" aria-label="Consulter DA-2026-0044" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-primary transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                  </a>
+                </td>
+              </tr>
+
+              <!-- Row 5: DA-2026-0039 -->
+              <tr class="hover:bg-sidebar/70 transition-colors duration-state-change ease-state-change">
+                <td class="py-sm px-lg font-reference text-reference text-primary tabular-nums whitespace-nowrap">DA-2026-0039</td>
+                <td class="py-sm px-md font-table text-table-title text-on-surface">Licences MATLAB &amp; Simulink</td>
+                <td class="py-sm px-md font-body text-table-body text-on-surface-muted tabular-nums whitespace-nowrap">8 janv. 2026</td>
+                <td class="py-sm px-md font-table text-table-amount text-on-surface text-right tabular-nums whitespace-nowrap">28 000 MAD TTC</td>
+                <td class="py-sm px-md">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full border border-status-approved-border bg-status-approved-bg text-status-approved-text font-badge text-badge whitespace-nowrap" data-design-text-token="badge">Approuvée</span>
+                </td>
+                <td class="py-sm px-lg text-right">
+                  <a href="#demandes-achat?id=DA-2026-0039" aria-label="Consulter DA-2026-0039" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-on-surface-muted hover:bg-nav-selected hover:text-primary transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Bottom Two-Column Section: Réceptions et suivi des commandes + Activité récente du département -->
+      <section aria-label="Réceptions et activité récente" class="grid grid-cols-1 lg:grid-cols-2 gap-lg items-stretch">
+
+        <!-- Left: Réceptions et suivi des commandes -->
+        <div class="bg-surface border border-border rounded-md shadow-sm flex flex-col">
+          <div class="px-lg py-md border-b border-border flex items-center justify-between gap-md">
+            <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Réceptions et suivi des commandes</h2>
+            <a href="#commandes" class="inline-flex items-center gap-1 font-button text-button text-primary hover:text-primary-hover transition-colors duration-state-change ease-state-change shrink-0">
+              <span data-design-text-token="button">Voir les commandes</span>
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="divide-y divide-border-subtle flex-1">
+            <!-- Record 1: BC-2026-0018 -->
+            <div class="px-lg py-sm flex items-center justify-between gap-md">
+              <div class="min-w-0">
+                <div class="flex items-center gap-xs flex-wrap">
+                  <span class="font-reference text-reference text-primary tabular-nums">BC-2026-0018</span>
+                  <span class="font-table text-table-title text-on-surface truncate">Renouvellement postes d&#39;ingénierie</span>
+                </div>
+                <div class="font-caption text-caption text-on-surface-muted flex items-center gap-xs mt-0.5">
+                  <span>Dell Technologies Maroc</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="text-status-submitted-text">À réceptionner</span>
+                </div>
+              </div>
+              <a href="#commandes?id=BC-2026-0018" class="inline-flex items-center gap-1 px-sm py-1 rounded-md border border-border bg-surface text-on-surface font-button text-button hover:bg-sidebar transition-colors duration-state-change ease-state-change whitespace-nowrap shrink-0">
+                <span data-design-text-token="button">Vérifier la réception</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <!-- Record 2: BC-2026-0019 -->
+            <div class="px-lg py-sm flex items-center justify-between gap-md">
+              <div class="min-w-0">
+                <div class="flex items-center gap-xs flex-wrap">
+                  <span class="font-reference text-reference text-primary tabular-nums">BC-2026-0019</span>
+                  <span class="font-table text-table-title text-on-surface truncate">Stations d&#39;accueil Thunderbolt</span>
+                </div>
+                <div class="font-caption text-caption text-on-surface-muted flex items-center gap-xs mt-0.5">
+                  <span>Distributeur IT Maroc</span>
+                  <span aria-hidden="true">·</span>
+                  <span class="text-status-submitted-text">À réceptionner</span>
+                </div>
+              </div>
+              <a href="#commandes?id=BC-2026-0019" class="inline-flex items-center gap-1 px-sm py-1 rounded-md border border-border bg-surface text-on-surface font-button text-button hover:bg-sidebar transition-colors duration-state-change ease-state-change whitespace-nowrap shrink-0">
+                <span data-design-text-token="button">Vérifier la réception</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <!-- Record 3: BC-2026-0013 -->
+            <div class="px-lg py-sm flex items-center justify-between gap-md">
+              <div class="min-w-0">
+                <div class="flex items-center gap-xs flex-wrap">
+                  <span class="font-reference text-reference text-primary tabular-nums">BC-2026-0013</span>
+                  <span class="font-table text-table-title text-on-surface truncate">Établis antistatiques atelier</span>
+                </div>
+                <div class="font-caption text-caption text-on-surface-muted flex items-center gap-xs mt-0.5">
+                  <span class="text-on-accent-soft">Non-conformité ouverte</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Suivi en cours par les Achats</span>
+                </div>
+              </div>
+              <a href="#commandes?id=BC-2026-0013" class="inline-flex items-center gap-1 px-sm py-1 rounded-md border border-border bg-surface text-on-surface font-button text-button hover:bg-sidebar transition-colors duration-state-change ease-state-change whitespace-nowrap shrink-0">
+                <span data-design-text-token="button">Consulter</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Activité récente du département -->
+        <div class="bg-surface border border-border rounded-md shadow-sm flex flex-col">
+          <div class="px-lg py-md border-b border-border flex items-center justify-between gap-md">
+            <h2 class="font-title text-panel-title text-on-surface" data-design-text-token="panel-title">Activité récente du département</h2>
+            <span class="font-caption text-caption text-on-surface-muted">Ingénierie</span>
+          </div>
+
+          <div class="divide-y divide-border-subtle flex-1">
+            <!-- Event 1 -->
+            <div class="px-lg py-sm flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="w-7 h-7 rounded-md bg-status-submitted-bg text-status-submitted-text inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="font-table text-table-body text-on-surface truncate">Demande d&#39;achat soumise à Finance</div>
+                  <div class="font-reference text-reference text-on-surface-muted tabular-nums">DA-2026-0048</div>
+                </div>
+              </div>
+              <span class="font-caption text-caption text-on-surface-muted tabular-nums whitespace-nowrap shrink-0">Il y a 25 min</span>
+            </div>
+
+            <!-- Event 2 -->
+            <div class="px-lg py-sm flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="w-7 h-7 rounded-md bg-status-approved-bg text-status-approved-text inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check_circle</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="font-table text-table-body text-on-surface truncate">Demande d&#39;achat approuvée par Finance</div>
+                  <div class="font-reference text-reference text-on-surface-muted tabular-nums">DA-2026-0044</div>
+                </div>
+              </div>
+              <span class="font-caption text-caption text-on-surface-muted tabular-nums whitespace-nowrap shrink-0">Aujourd’hui, 11:10</span>
+            </div>
+
+            <!-- Event 3 -->
+            <div class="px-lg py-sm flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="w-7 h-7 rounded-md bg-selected-row text-primary inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">local_shipping</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="font-table text-table-body text-on-surface truncate">Commande transmise au fournisseur par les Achats</div>
+                  <div class="font-reference text-reference text-on-surface-muted tabular-nums">BC-2026-0018</div>
+                </div>
+              </div>
+              <span class="font-caption text-caption text-on-surface-muted tabular-nums whitespace-nowrap shrink-0">Hier, 16:45</span>
+            </div>
+
+            <!-- Event 4 -->
+            <div class="px-lg py-sm flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="w-7 h-7 rounded-md bg-status-approved-bg text-status-approved-text inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">inventory_2</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="font-table text-table-body text-on-surface truncate">Réception conforme confirmée</div>
+                  <div class="font-reference text-reference text-on-surface-muted tabular-nums">BC-2026-0014</div>
+                </div>
+              </div>
+              <span class="font-caption text-caption text-on-surface-muted tabular-nums whitespace-nowrap shrink-0">Hier, 14:20</span>
+            </div>
+
+            <!-- Event 5 -->
+            <div class="px-lg py-sm flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="w-7 h-7 rounded-md bg-accent-soft text-on-accent-soft inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">report_problem</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="font-table text-table-body text-on-surface truncate">Non-conformité signalée</div>
+                  <div class="font-reference text-reference text-on-surface-muted tabular-nums">BC-2026-0013</div>
+                </div>
+              </div>
+              <span class="font-caption text-caption text-on-surface-muted tabular-nums whitespace-nowrap shrink-0">19 janv., 09:30</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

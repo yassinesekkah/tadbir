@@ -1,8 +1,10 @@
-# ProcureFlow — Statut de la conception visuelle
+# Tadbir — Statut de la conception visuelle
 
-Le prototype visuel HTML précédent est rejeté. La prochaine proposition part
-d’une base visuelle vierge et doit être approuvée par le propriétaire avant
-l’implémentation frontend.
+L’[export Google Stitch](maquette/) est la référence visuelle officielle de
+Tadbir. Ses compositions et styles guident l’implémentation Angular, PrimeNG et
+SCSS. Les comportements et permissions suivent les sources fonctionnelles
+ci-dessous. Les adaptations de design et les écrans manquants restent soumis
+à l’approbation du propriétaire avant leur implémentation.
 
 ## Sources fonctionnelles validées
 
@@ -32,7 +34,5 @@ au Principal avant de concevoir le parcours concerné.
   documentaient une maquette Figma antérieure. Ils sont absents du répertoire
   de travail. Écarter ces références historiques de la prochaine proposition.
 
-Redéfinir la composition des écrans, la navigation visuelle, la palette,
-la typographie, les espacements, les composants et leur présentation
-responsive. Les [références Awesome DESIGN.md](references/README.md) restent
-disponibles comme inspiration pour une identité originale.
+Les [références Awesome DESIGN.md](references/README.md) restent disponibles
+comme sources d’inspiration complémentaires.

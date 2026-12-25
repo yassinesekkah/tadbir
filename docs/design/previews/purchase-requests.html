@@ -1,0 +1,3817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProcureFlow — Demandes d’achat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Approved ProcureFlow Color Tokens */
+      --pf-bg: #FFFFFF;
+      --pf-sidebar-bg: #F7F8FA;
+      --pf-neutral-active: #E9EAEC;
+      --pf-ink: #202124;
+      --pf-ink-secondary: #6B7280;
+      --pf-border: #E5E7EB;
+      --pf-border-control: #D1D5DB;
+      --pf-border-control-hover: #9CA3AF;
+
+      /* Restrained Brand & Semantic Accents */
+      --pf-orange: #C77B40;
+      --pf-orange-soft: #FCF1E7;
+      --pf-orange-ink: #8A4B1B;
+      --pf-action: #08695E;
+      --pf-action-hover: #06544B;
+      --pf-on-action: #FFFFFF;
+      --pf-row-selected: #EAF3F0;
+      --pf-row-hover: #F9FAFB;
+
+      /* Status Badge Tokens (Non-Color-Only Semantics) */
+      --pf-st-draft-bg: #F3F4F6;
+      --pf-st-draft-border: #D1D5DB;
+      --pf-st-draft-ink: #374151;
+
+      --pf-st-submitted-bg: #EAF4F2;
+      --pf-st-submitted-border: #B7DAD4;
+      --pf-st-submitted-ink: #0B5C52;
+
+      --pf-st-approved-bg: #EDF7F0;
+      --pf-st-approved-border: #B9DEC4;
+      --pf-st-approved-ink: #1F6338;
+
+      --pf-st-rejected-bg: #FDF1F1;
+      --pf-st-rejected-border: #EBC3C3;
+      --pf-st-rejected-ink: #9B2C2C;
+
+      --pf-st-cancelled-bg: #F3F4F6;
+      --pf-st-cancelled-border: #D1D5DB;
+      --pf-st-cancelled-ink: #4B5563;
+
+      --pf-st-closed-bg: #EEF2F6;
+      --pf-st-closed-border: #C6D2DF;
+      --pf-st-closed-ink: #334E68;
+
+      --pf-danger: #9B2C2C;
+      --pf-danger-bg: #FDF1F1;
+      --pf-danger-border: #EBC3C3;
+
+      /* Typography & Spacing Scale (4, 8, 12, 16, 20, 24, 32) */
+      --pf-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --pf-radius-badge: 4px;
+      --pf-radius-control: 6px;
+      --pf-radius-card: 8px;
+
+      /* Exact Approved Layout Dimensions */
+      --pf-sidebar-w: 220px;
+      --pf-topbar-h: 48px;
+      --pf-detail-w: 280px;
+      --pf-preview-h: 44px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      scroll-padding-top: calc(var(--pf-topbar-h) + 12px);
+      scroll-padding-bottom: calc(var(--pf-preview-h) + 16px);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--pf-font);
+      font-size: 13px;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--pf-ink);
+      background: var(--pf-bg);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: var(--pf-preview-h);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -48px;
+      left: 16px;
+      z-index: 1000;
+      background: var(--pf-action);
+      color: var(--pf-on-action);
+      padding: 8px 14px;
+      border-radius: var(--pf-radius-control);
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: 8px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--pf-action);
+      outline-offset: 2px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* App Shell — CSS Grid Layout (No Absolute Positioning for Page Grid) */
+    .app-shell {
+      display: grid;
+      grid-template-rows: var(--pf-topbar-h) minmax(0, 1fr);
+      min-height: calc(100vh - var(--pf-preview-h));
+    }
+
+    /* Topbar — 48px high */
+    .topbar {
+      display: grid;
+      grid-template-columns: var(--pf-sidebar-w) minmax(0, 1fr);
+      height: var(--pf-topbar-h);
+      background: var(--pf-bg);
+      border-bottom: 1px solid var(--pf-border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-brand-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      background: var(--pf-sidebar-bg);
+      border-right: 1px solid var(--pf-border);
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--pf-ink);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--pf-radius-control);
+      background: var(--pf-orange);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: var(--pf-ink);
+    }
+
+    .topbar-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 20px;
+      min-width: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .menu-toggle-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid var(--pf-border-control);
+      background: var(--pf-bg);
+      color: var(--pf-ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: var(--pf-ink);
+      white-space: nowrap;
+    }
+
+    .topbar-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: var(--pf-radius-badge);
+      background: var(--pf-orange-soft);
+      color: var(--pf-orange-ink);
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .topbar-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--pf-border);
+      flex-shrink: 0;
+    }
+
+    .topbar-role-context {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--pf-ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid var(--pf-action);
+      background: var(--pf-action);
+      color: var(--pf-on-action);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--pf-action-hover);
+      border-color: var(--pf-action-hover);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid var(--pf-border-control);
+      background: var(--pf-bg);
+      color: var(--pf-ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--pf-row-hover);
+      border-color: var(--pf-border-control-hover);
+    }
+
+    .btn-danger-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid var(--pf-danger-border);
+      background: var(--pf-bg);
+      color: var(--pf-danger);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--pf-danger-bg);
+      border-color: var(--pf-danger);
+    }
+
+    .icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--pf-ink-secondary);
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--pf-sidebar-bg);
+      color: var(--pf-ink);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 6px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pf-orange);
+    }
+
+    .profile-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 6px 0 2px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--pf-ink);
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .profile-btn:hover {
+      background: var(--pf-sidebar-bg);
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--pf-orange-soft);
+      color: var(--pf-orange-ink);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--pf-ink);
+      white-space: nowrap;
+    }
+
+    /* Body Grid below Topbar: 220px Sidebar + Flexible Workspace */
+    .shell-body {
+      display: grid;
+      grid-template-columns: var(--pf-sidebar-w) minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    /* Sidebar — 220px wide, #F7F8FA */
+    .sidebar {
+      width: var(--pf-sidebar-w);
+      background: var(--pf-sidebar-bg);
+      border-right: 1px solid var(--pf-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 10px 14px;
+      position: sticky;
+      top: var(--pf-topbar-h);
+      height: calc(100vh - var(--pf-topbar-h) - var(--pf-preview-h));
+      overflow-y: auto;
+      z-index: 25;
+    }
+
+    .sidebar-drawer-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 12px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--pf-border);
+    }
+
+    .workspace-switcher {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .workspace-switcher:hover {
+      background: var(--pf-neutral-active);
+    }
+
+    .ws-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ws-icon {
+      color: var(--pf-ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .ws-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pf-ink);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ws-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--pf-ink-secondary);
+      line-height: 1.25;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 10px;
+      border-radius: var(--pf-radius-control);
+      border: none;
+      background: transparent;
+      color: var(--pf-ink);
+      font-size: 13px;
+      font-weight: 400;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      color: var(--pf-ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .nav-btn:hover {
+      background: var(--pf-neutral-active);
+    }
+
+    /* Active nav item: neutral #E9EAEC + dark #202124 (NOT orange or green) */
+    .nav-btn[aria-current="page"] {
+      background: var(--pf-neutral-active);
+      color: var(--pf-ink);
+      font-weight: 500;
+    }
+
+    .nav-btn[aria-current="page"] svg {
+      color: var(--pf-ink);
+    }
+
+    .sidebar-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--pf-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+    }
+
+    .sidebar-user-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sidebar-user-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pf-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-user-role {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--pf-ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .logout-btn {
+      width: 100%;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid var(--pf-border);
+      background: var(--pf-bg);
+      color: var(--pf-ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .logout-btn:hover {
+      background: var(--pf-neutral-active);
+      color: var(--pf-ink);
+      border-color: var(--pf-border-control);
+    }
+
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 33, 36, 0.36);
+      z-index: 40;
+    }
+
+    .backdrop.open {
+      display: block;
+    }
+
+    /* Main Workspace Content — 20px horizontal padding */
+    .workspace-main {
+      padding: 16px 20px 20px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* KPI Section — 88px high, 12px gap, 4 horizontal cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      min-height: 88px;
+      background: var(--pf-bg);
+      border: 1px solid var(--pf-border);
+      border-radius: var(--pf-radius-card);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .kpi-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--pf-radius-control);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-icon-box.orange {
+      background: var(--pf-orange-soft);
+      color: var(--pf-orange);
+    }
+
+    .kpi-icon-box.green {
+      background: var(--pf-st-approved-bg);
+      color: var(--pf-st-approved-ink);
+    }
+
+    .kpi-icon-box.neutral {
+      background: var(--pf-st-draft-bg);
+      color: var(--pf-ink-secondary);
+    }
+
+    .kpi-content {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--pf-ink-secondary);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      color: var(--pf-ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .kpi-desc {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--pf-ink-secondary);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Master-Detail Split: Flexible List + 280px Right Detail Panel */
+    .master-detail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--pf-detail-w);
+      align-items: start;
+      min-width: 0;
+    }
+
+    .master-detail.detail-closed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .list-column {
+      min-width: 0;
+      padding-right: 20px;
+    }
+
+    .master-detail.detail-closed .list-column {
+      padding-right: 0;
+    }
+
+    /* Tabs — 44px high, neutral active underline (#202124) + neutral #E9EAEC badge */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-height: 44px;
+      border-bottom: 1px solid var(--pf-border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 44px;
+      padding: 0 2px;
+      border: none;
+      background: transparent;
+      color: var(--pf-ink-secondary);
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms ease;
+    }
+
+    .tab-btn:hover:not(:disabled) {
+      color: var(--pf-ink);
+    }
+
+    .tab-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .tab-btn[aria-pressed="true"] {
+      color: var(--pf-ink);
+      font-weight: 500;
+    }
+
+    .tab-btn[aria-pressed="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--pf-ink);
+    }
+
+    .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      min-width: 20px;
+      padding: 0 6px;
+      border-radius: var(--pf-radius-badge);
+      background: var(--pf-sidebar-bg);
+      color: var(--pf-ink-secondary);
+      font-size: 12px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-btn[aria-pressed="true"] .tab-count {
+      background: var(--pf-neutral-active);
+      color: var(--pf-ink);
+      font-weight: 500;
+    }
+
+    /* Filter Toolbar — 48px high, 32px controls, 6px radius */
+    .filter-toolbar {
+      padding: 8px 0;
+      min-height: 48px;
+      border-bottom: 1px solid var(--pf-border);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 200px;
+      min-width: 170px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      width: 15px;
+      height: 15px;
+      color: var(--pf-ink-secondary);
+      pointer-events: none;
+    }
+
+    .control {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid var(--pf-border-control);
+      background: var(--pf-bg);
+      color: var(--pf-ink);
+      font-size: 12px;
+      font-weight: 400;
+      line-height: normal;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 150ms ease;
+    }
+
+    .control:hover {
+      border-color: var(--pf-border-control-hover);
+    }
+
+    .control[aria-invalid="true"] {
+      border-color: var(--pf-danger);
+      background: var(--pf-danger-bg);
+    }
+
+    .search-input {
+      width: 100%;
+      padding-left: 32px;
+      padding-right: 28px;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      color: var(--pf-ink-secondary);
+      border-radius: var(--pf-radius-badge);
+      cursor: pointer;
+    }
+
+    .clear-search-btn:hover {
+      background: var(--pf-neutral-active);
+      color: var(--pf-ink);
+    }
+
+    .filter-select {
+      flex: 0 1 156px;
+      min-width: 126px;
+    }
+
+    .date-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 1 auto;
+    }
+
+    .date-label {
+      font-size: 12px;
+      color: var(--pf-ink-secondary);
+    }
+
+    .date-input {
+      width: 122px;
+      padding: 0 8px;
+    }
+
+    .sort-select {
+      flex: 0 1 168px;
+      min-width: 146px;
+    }
+
+    .reset-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--pf-action);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease;
+    }
+
+    .reset-btn:hover {
+      background: var(--pf-row-selected);
+    }
+
+    /* Persistent live role="alert" container */
+    .date-error-alert {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: var(--pf-radius-control);
+      background: var(--pf-danger-bg);
+      border: 1px solid var(--pf-danger-border);
+      color: var(--pf-danger);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .date-error-alert:empty {
+      margin-top: 0;
+      padding: 0;
+      border: 0;
+      height: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    /* Data Table — 36px header, 40-44px rows */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.req-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      table-layout: fixed;
+    }
+
+    .req-table col.col-req { width: auto; }
+    .req-table col.col-dept { width: 162px; }
+    .req-table col.col-date { width: 108px; }
+    .req-table col.col-amt { width: 124px; }
+    .req-table col.col-status { width: 170px; }
+    .req-table col.col-menu { width: 40px; }
+
+    .req-table thead th {
+      height: 36px;
+      padding: 0 10px;
+      border-bottom: 1px solid var(--pf-border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--pf-ink-secondary);
+      white-space: nowrap;
+    }
+
+    .req-table thead th:first-child,
+    .req-table tbody td:first-child {
+      padding-left: 12px;
+    }
+
+    .req-table thead th:last-child,
+    .req-table tbody td:last-child {
+      padding-right: 10px;
+    }
+
+    .req-table thead th.num,
+    .req-table tbody td.num {
+      text-align: right;
+    }
+
+    .req-table thead th.menu-col,
+    .req-table tbody td.menu-col {
+      width: 40px;
+      text-align: right;
+    }
+
+    .th-sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+      margin: -2px -4px;
+      border-radius: var(--pf-radius-badge);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .th-sort-btn:hover,
+    .th-sort-btn[data-sort-active="true"] {
+      color: var(--pf-ink);
+    }
+
+    .req-table tbody tr {
+      border-bottom: 1px solid var(--pf-border);
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .req-table tbody tr:hover {
+      background: var(--pf-row-hover);
+    }
+
+    .req-table tbody tr.selected {
+      background: var(--pf-row-selected);
+    }
+
+    .req-table tbody td {
+      padding: 5px 10px;
+      vertical-align: middle;
+    }
+
+    .req-title-btn {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    .req-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pf-ink);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .req-ref {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--pf-ink-secondary);
+      line-height: 1.25;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dept-cell {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--pf-ink);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .date-cell {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--pf-ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .amount-cell {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pf-ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Status Badges — 4px radius, 1px border, icon + text (never color alone) */
+    .status-cell-stack {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      max-width: 100%;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--pf-radius-badge);
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .status-badge svg {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+
+    .status-DRAFT { background: var(--pf-st-draft-bg); border-color: var(--pf-st-draft-border); color: var(--pf-st-draft-ink); }
+    .status-SUBMITTED { background: var(--pf-st-submitted-bg); border-color: var(--pf-st-submitted-border); color: var(--pf-st-submitted-ink); }
+    .status-APPROVED { background: var(--pf-st-approved-bg); border-color: var(--pf-st-approved-border); color: var(--pf-st-approved-ink); }
+    .status-REJECTED { background: var(--pf-st-rejected-bg); border-color: var(--pf-st-rejected-border); color: var(--pf-st-rejected-ink); }
+    .status-CANCELLED { background: var(--pf-st-cancelled-bg); border-color: var(--pf-st-cancelled-border); color: var(--pf-st-cancelled-ink); }
+    .status-CLOSED { background: var(--pf-st-closed-bg); border-color: var(--pf-st-closed-border); color: var(--pf-st-closed-ink); }
+
+    .increase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: var(--pf-radius-badge);
+      background: var(--pf-orange-soft);
+      border: 1px solid #EBD0B8;
+      color: var(--pf-orange-ink);
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .row-menu-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--pf-ink-secondary);
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .row-menu-trigger:hover {
+      background: var(--pf-neutral-active);
+      color: var(--pf-ink);
+    }
+
+    /* Floating Contextual Action Menu */
+    .row-menu-popover {
+      position: fixed;
+      min-width: 196px;
+      background: var(--pf-bg);
+      border: 1px solid var(--pf-border);
+      border-radius: var(--pf-radius-card);
+      padding: 4px;
+      z-index: 70;
+      box-shadow: 0 4px 14px rgba(32, 33, 36, 0.08);
+    }
+
+    .menu-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: none;
+      border-radius: var(--pf-radius-badge);
+      background: transparent;
+      color: var(--pf-ink);
+      font-size: 13px;
+      font-weight: 400;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .menu-item-btn:hover {
+      background: var(--pf-sidebar-bg);
+    }
+
+    .menu-item-btn.primary {
+      color: var(--pf-action);
+      font-weight: 500;
+    }
+
+    .menu-item-btn.danger {
+      color: var(--pf-danger);
+    }
+
+    .menu-item-btn.danger:hover {
+      background: var(--pf-danger-bg);
+    }
+
+    /* Pagination — 48px high, neutral #E9EAEC active page button */
+    .pagination-bar {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0 0;
+      flex-wrap: wrap;
+    }
+
+    .pagination-info {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--pf-ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pagination-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .size-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--pf-ink-secondary);
+    }
+
+    .size-select {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid var(--pf-border-control);
+      background: var(--pf-bg);
+      color: var(--pf-ink);
+      font-size: 12px;
+    }
+
+    .pager-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .page-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: var(--pf-radius-control);
+      border: 1px solid var(--pf-border);
+      background: var(--pf-bg);
+      color: var(--pf-ink-secondary);
+      font-size: 13px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      background: var(--pf-sidebar-bg);
+      color: var(--pf-ink);
+    }
+
+    /* Active pagination button: neutral #E9EAEC + #202124 text (NOT orange) */
+    .page-btn[aria-current="page"] {
+      background: var(--pf-neutral-active);
+      border-color: var(--pf-border-control);
+      color: var(--pf-ink);
+      font-weight: 500;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Right Contextual Detail Panel — 280px wide */
+    .detail-panel {
+      width: var(--pf-detail-w);
+      border-left: 1px solid var(--pf-border);
+      padding: 4px 0 16px 20px;
+      background: var(--pf-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .detail-ref {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--pf-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-title {
+      margin: -6px 0 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pf-ink);
+      line-height: 1.4;
+    }
+
+    .detail-summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-top: 1px solid var(--pf-border);
+      border-bottom: 1px solid var(--pf-border);
+    }
+
+    .detail-amount {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pf-ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .detail-meta-list {
+      margin: 0;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      font-size: 12px;
+    }
+
+    .detail-meta-list dt {
+      color: var(--pf-ink-secondary);
+      font-weight: 400;
+    }
+
+    .detail-meta-list dd {
+      margin: 0;
+      color: var(--pf-ink);
+      font-weight: 500;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-section-title {
+      margin: 2px 0 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pf-ink);
+    }
+
+    /* V2 Workflow Timeline */
+    .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timeline-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      position: relative;
+    }
+
+    .timeline-step:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 22px;
+      bottom: -14px;
+      width: 1px;
+      background: var(--pf-border);
+    }
+
+    .timeline-step.done:not(:last-child)::before {
+      background: #B9DEC4;
+    }
+
+    .step-node {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      background: var(--pf-bg);
+      border: 1.5px solid var(--pf-border-control);
+      color: var(--pf-ink-secondary);
+    }
+
+    .timeline-step.done .step-node {
+      background: var(--pf-st-approved-ink);
+      border-color: var(--pf-st-approved-ink);
+      color: #FFFFFF;
+    }
+
+    .timeline-step.current .step-node {
+      border-color: var(--pf-action);
+      color: var(--pf-action);
+      background: var(--pf-row-selected);
+    }
+
+    .timeline-step.rejected .step-node {
+      border-color: var(--pf-danger);
+      background: var(--pf-danger-bg);
+      color: var(--pf-danger);
+    }
+
+    .step-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--pf-ink);
+      line-height: 1.3;
+    }
+
+    .step-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--pf-ink-secondary);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .detail-actions .btn-primary,
+    .detail-actions .btn-secondary,
+    .detail-actions .btn-danger-outline {
+      width: 100%;
+      height: 36px;
+    }
+
+    /* Mobile Card List (< 768px) */
+    .mobile-cards {
+      display: none;
+    }
+
+    .m-card {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--pf-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .m-card.selected {
+      background: var(--pf-row-selected);
+      margin: 0 -12px;
+      padding: 12px;
+      border-radius: var(--pf-radius-control);
+    }
+
+    .m-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .m-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--pf-ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .m-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* States: Skeleton (solid flat opacity pulse — zero gradients!), Empty, Error */
+    .skel {
+      height: 12px;
+      border-radius: 4px;
+      background: #ECEEF1;
+      animation: skelFade 1.4s ease-in-out infinite;
+    }
+
+    .skel.lg { height: 20px; width: 64%; }
+    .skel.sm { height: 10px; width: 55%; margin-top: 4px; }
+    .skel.badge { height: 22px; width: 78px; }
+    .skel.amt { width: 88px; margin-left: auto; }
+
+    @keyframes skelFade {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .state-panel {
+      padding: 44px 20px;
+      text-align: center;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .state-icon {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto 12px;
+      border-radius: var(--pf-radius-card);
+      background: var(--pf-sidebar-bg);
+      border: 1px solid var(--pf-border);
+      color: var(--pf-ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .state-icon.error {
+      background: var(--pf-danger-bg);
+      border-color: var(--pf-danger-border);
+      color: var(--pf-danger);
+    }
+
+    .state-title {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--pf-ink);
+    }
+
+    .state-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--pf-ink-secondary);
+    }
+
+    .state-code {
+      font-size: 12px;
+      color: var(--pf-ink-secondary);
+      margin-bottom: 14px;
+    }
+
+    /* Accessible Toast Feedback */
+    .toast-region {
+      position: fixed;
+      right: 20px;
+      bottom: calc(var(--pf-preview-h) + 12px);
+      z-index: 90;
+      max-width: 420px;
+      pointer-events: none;
+    }
+
+    .toast-box {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--pf-radius-control);
+      background: var(--pf-ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      line-height: 1.4;
+      box-shadow: 0 6px 20px rgba(32, 33, 36, 0.18);
+    }
+
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: #D1D5DB;
+      cursor: pointer;
+      padding: 2px;
+      margin-left: auto;
+      display: inline-flex;
+    }
+
+    /* Discreet Preview-Only Harness Bar */
+    .preview-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      min-height: 44px;
+      background: #202124;
+      color: #F3F4F6;
+      border-top: 1px solid #3C4043;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .preview-bar.collapsed {
+      left: auto;
+      right: 12px;
+      bottom: 10px;
+      border: 1px solid #3C4043;
+      border-radius: var(--pf-radius-control);
+      min-height: 0;
+      padding: 5px 10px;
+      gap: 8px;
+    }
+
+    .preview-bar.collapsed .preview-groups,
+    .preview-bar.collapsed .preview-label-full {
+      display: none;
+    }
+
+    .preview-label-short {
+      display: none;
+    }
+
+    .preview-bar.collapsed .preview-label-short {
+      display: inline;
+    }
+
+    .preview-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #E5E7EB;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .preview-groups {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .preview-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .preview-group-label {
+      color: #9CA3AF;
+      font-size: 11px;
+      margin-right: 2px;
+    }
+
+    .preview-btn {
+      height: 26px;
+      padding: 0 8px;
+      border-radius: var(--pf-radius-badge);
+      border: 1px solid #4B5563;
+      background: #2D2F33;
+      color: #E5E7EB;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .preview-btn:hover {
+      background: #3C4043;
+    }
+
+    .preview-btn[aria-pressed="true"] {
+      background: var(--pf-action);
+      border-color: var(--pf-action);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+
+    .preview-toggle {
+      height: 26px;
+      padding: 0 8px;
+      border-radius: var(--pf-radius-badge);
+      border: 1px solid #5F6368;
+      background: transparent;
+      color: #E5E7EB;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1280px) {
+      .topbar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .topbar-brand-cell {
+        display: none;
+      }
+
+      .menu-toggle-btn {
+        display: inline-flex;
+      }
+
+      .shell-body {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100vh;
+        width: 248px;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform 160ms ease, visibility 160ms ease;
+        z-index: 50;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+
+      .sidebar-drawer-head {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .master-detail {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .list-column {
+        padding-right: 0;
+      }
+
+      /* Detail panel becomes an accessible right overlay drawer on tablet/mobile */
+      .detail-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(320px, 92vw);
+        height: 100vh;
+        padding: 16px 20px;
+        border-left: 1px solid var(--pf-border);
+        overflow-y: auto;
+        transform: translateX(100%);
+        visibility: hidden;
+        transition: transform 160ms ease, visibility 160ms ease;
+        z-index: 50;
+      }
+
+      .detail-panel.drawer-open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .topbar-main {
+        padding: 0 12px;
+      }
+
+      .topbar-divider,
+      .topbar-role-context,
+      .profile-name,
+      .topbar-help-btn {
+        display: none;
+      }
+
+      .workspace-main {
+        padding: 12px 14px 20px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .kpi-card {
+        min-height: 74px;
+        padding: 10px 14px;
+      }
+
+      .search-box,
+      .filter-select,
+      .sort-select {
+        flex: 1 1 100%;
+      }
+
+      select.control {
+        height: 32px;
+        line-height: 30px;
+        width: 100%;
+      }
+
+      .m-card .req-title {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+
+      .m-card .status-cell-stack {
+        flex-wrap: wrap;
+      }
+
+      .date-pair {
+        width: 100%;
+      }
+
+      .date-input {
+        flex: 1;
+        width: auto;
+      }
+
+      .table-wrap {
+        display: none;
+      }
+
+      .mobile-cards {
+        display: block;
+      }
+
+      .detail-panel {
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .toast-region {
+        left: 14px;
+        right: 14px;
+        top: 56px;
+        bottom: auto;
+        max-width: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+
+  <div class="backdrop" id="overlay-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Topbar (48px) -->
+    <header class="topbar" id="app-topbar">
+      <div class="topbar-brand-cell">
+        <a href="#main-content" class="brand-link" aria-label="ProcureFlow — Demandes d’achat">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M4 15.5 9 9l4.5 6L19.5 7.5"/>
+              <path d="M16 7.5h3.5V11"/>
+            </svg>
+          </span>
+          <span class="brand-name">ProcureFlow</span>
+        </a>
+      </div>
+
+      <div class="topbar-main">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Ouvrir le menu de navigation" aria-expanded="false" aria-controls="app-sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <h1 class="topbar-title">Demandes d’achat</h1>
+          <span class="topbar-count-badge" id="topbar-count">14</span>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <span class="topbar-role-context" id="topbar-role-context">Finance</span>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="btn-primary" id="new-request-btn" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+            Nouvelle demande
+          </button>
+
+          <button type="button" class="icon-btn topbar-help-btn" id="help-btn" aria-label="Aide et raccourcis">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.1-2.4 3.5"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="notif-btn" aria-label="Notifications">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="profile-btn" id="profile-btn" aria-label="Profil utilisateur">
+            <span class="avatar" id="topbar-avatar" aria-hidden="true">NB</span>
+            <span class="profile-name" id="topbar-user-name">Nadia Benali</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Body Grid: Sidebar + Main Workspace -->
+    <div class="shell-body">
+      <!-- Left Navigation Sidebar (220px, #F7F8FA) -->
+      <aside class="sidebar" id="app-sidebar" aria-label="Navigation principale">
+        <div>
+          <div class="sidebar-drawer-head">
+            <span class="brand-link">
+              <span class="brand-mark" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M4 15.5 9 9l4.5 6L19.5 7.5"/>
+                  <path d="M16 7.5h3.5V11"/>
+                </svg>
+              </span>
+              <span class="brand-name">ProcureFlow</span>
+            </span>
+            <button type="button" class="icon-btn" id="sidebar-close-btn" aria-label="Fermer le menu">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <button type="button" class="workspace-switcher" id="workspace-btn">
+            <span class="ws-left">
+              <svg class="ws-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 21v-4h6v4M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01"/></svg>
+              <span>
+                <span class="ws-title" style="display:block;">Groupe Atlas</span>
+                <span class="ws-sub" style="display:block;">Espace Achats</span>
+              </span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <nav aria-label="Menu principal">
+            <ul class="nav-list" id="sidebar-nav-list"></ul>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <span class="avatar" id="sidebar-avatar" aria-hidden="true">NB</span>
+            <div class="sidebar-user-meta">
+              <div class="sidebar-user-name" id="sidebar-user-name">Nadia Benali</div>
+              <div class="sidebar-user-role" id="sidebar-user-role">Finance</div>
+            </div>
+          </div>
+          <button type="button" class="logout-btn" id="logout-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Déconnexion
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Area (20px horizontal padding, NO repeated page title) -->
+      <main id="main-content" class="workspace-main" tabindex="-1">
+        <!-- KPI Section (88px high, 12px gap, placed immediately below topbar) -->
+        <section class="kpi-grid" id="kpi-grid" aria-label="Indicateurs clés des demandes"></section>
+
+        <!-- Master-Detail Workspace -->
+        <div class="master-detail" id="master-detail">
+          <!-- Left List Column -->
+          <section class="list-column" id="list-column" aria-label="Liste et filtres des demandes d’achat">
+            <!-- Tabs (44px high) -->
+            <div class="tabs-bar" id="tabs-bar" role="group" aria-label="Filtrage rapide par catégorie de statut"></div>
+
+            <!-- Filter Toolbar (48px high, 32px controls) -->
+            <div class="filter-toolbar">
+              <form id="filters-form" novalidate>
+                <div class="filter-row">
+                  <div class="search-box">
+                    <label for="filter-search" class="sr-only">Rechercher une demande par numéro ou objet</label>
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+                    <input type="search" id="filter-search" class="control search-input" placeholder="Rechercher (n° DA, objet…)" autocomplete="off">
+                    <button type="button" class="clear-search-btn" id="clear-search-btn" aria-label="Effacer la recherche" hidden>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                  </div>
+
+                  <label for="filter-dept" class="sr-only">Département</label>
+                  <select id="filter-dept" class="control filter-select">
+                    <option value="">Tous départements</option>
+                  </select>
+
+                  <div class="date-pair">
+                    <label for="filter-date-from" class="date-label">Du</label>
+                    <input type="date" id="filter-date-from" class="control date-input">
+                    <label for="filter-date-to" class="date-label">Au</label>
+                    <input type="date" id="filter-date-to" class="control date-input">
+                  </div>
+
+                  <label for="filter-sort" class="sr-only">Trier par</label>
+                  <select id="filter-sort" class="control sort-select">
+                    <option value="date-desc">Date (récent d’abord)</option>
+                    <option value="date-asc">Date (ancien d’abord)</option>
+                    <option value="amount-desc">Montant décroissant</option>
+                    <option value="amount-asc">Montant croissant</option>
+                    <option value="ref-asc">Référence (A–Z)</option>
+                  </select>
+
+                  <button type="button" class="reset-btn" id="reset-filters-btn" hidden>Réinitialiser</button>
+                </div>
+
+                <!-- Persistent role="alert" date validation region -->
+                <div id="date-range-error" class="date-error-alert" role="alert"></div>
+              </form>
+            </div>
+
+            <!-- Table / Mobile Cards / Loading / Empty / Error -->
+            <div id="list-region" aria-busy="false">
+              <div class="table-wrap" id="table-wrap">
+                <table class="req-table">
+                  <caption class="sr-only">Demandes d’achat selon le rôle et les filtres actifs</caption>
+                  <colgroup>
+                    <col class="col-req">
+                    <col class="col-dept">
+                    <col class="col-date">
+                    <col class="col-amt">
+                    <col class="col-status">
+                    <col class="col-menu">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col">Demande</th>
+                      <th scope="col">Département</th>
+                      <th scope="col" id="th-date">
+                        <button type="button" class="th-sort-btn" data-sort-col="date">Date <span aria-hidden="true" class="sort-caret"></span></button>
+                      </th>
+                      <th scope="col" class="num" id="th-amount">
+                        <button type="button" class="th-sort-btn" data-sort-col="amount">Montant estimé <span aria-hidden="true" class="sort-caret"></span></button>
+                      </th>
+                      <th scope="col">Statut</th>
+                      <th scope="col" class="menu-col"><span class="sr-only">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="table-body"></tbody>
+                </table>
+              </div>
+
+              <div class="mobile-cards" id="mobile-cards"></div>
+              <div id="state-container" hidden></div>
+            </div>
+
+            <!-- Pagination Footer (48px high) -->
+            <div class="pagination-bar" id="pagination-bar">
+              <div class="pagination-info" id="pagination-info">Affichage 1–10 sur 14 résultats</div>
+              <div class="pagination-right">
+                <div class="size-control">
+                  <label for="page-size-select">Par page</label>
+                  <select id="page-size-select" class="size-select">
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                  </select>
+                </div>
+                <nav class="pager-nav" id="page-buttons" aria-label="Pagination des demandes"></nav>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right Contextual Detail Panel (280px wide on desktop, overlay drawer <= 1080px) -->
+          <aside class="detail-panel" id="detail-panel" aria-label="Aperçu contextuel de la demande"></aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Shared Floating Contextual Row Menu (never clipped by table overflow) -->
+  <div id="row-menu-popover" class="row-menu-popover" role="menu" hidden></div>
+
+  <!-- Screen-reader live region -->
+  <div id="results-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Toast feedback region -->
+  <div id="toast-live" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Discreet Preview-Only Harness Bar -->
+  <aside class="preview-bar" id="preview-bar" aria-label="Contrôles de simulation du prototype">
+    <span class="preview-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      <span class="preview-label-full">Mode aperçu — /purchase-requests</span>
+      <span class="preview-label-short">Aperçu</span>
+    </span>
+
+    <div class="preview-groups">
+      <div class="preview-group" role="group" aria-label="Simuler le rôle actif">
+        <span class="preview-group-label">Rôle :</span>
+        <button type="button" class="preview-btn" data-role="FINANCE" aria-pressed="true">FINANCE</button>
+        <button type="button" class="preview-btn" data-role="MANAGER" aria-pressed="false">MANAGER (IT)</button>
+        <button type="button" class="preview-btn" data-role="BUYER" aria-pressed="false">BUYER</button>
+      </div>
+
+      <div class="preview-group" role="group" aria-label="Simuler l’état de la liste">
+        <span class="preview-group-label">État :</span>
+        <button type="button" class="preview-btn" data-view="data" aria-pressed="true">Données</button>
+        <button type="button" class="preview-btn" data-view="loading" aria-pressed="false">Chargement</button>
+        <button type="button" class="preview-btn" data-view="empty" aria-pressed="false">Vide</button>
+        <button type="button" class="preview-btn" data-view="error" aria-pressed="false">Erreur</button>
+      </div>
+    </div>
+
+    <button type="button" class="preview-toggle" id="preview-toggle-btn" aria-expanded="true">Masquer</button>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ACTORS = {
+        FINANCE: {
+          name: 'Nadia Benali',
+          initials: 'NB',
+          roleLabel: 'Finance',
+          contextLabel: 'Finance',
+          canCreate: false,
+          canFilterDept: true,
+          nav: [
+            { id: 'dashboard', label: 'Tableau de bord', icon: 'home' },
+            { id: 'requests', label: 'Demandes d’achat', icon: 'cart', active: true },
+            { id: 'orders', label: 'Commandes', icon: 'box' },
+            { id: 'budgets', label: 'Budgets', icon: 'layers' }
+          ]
+        },
+        MANAGER: {
+          name: 'Karim El Amrani',
+          initials: 'KA',
+          roleLabel: 'Manager · Informatique & SI',
+          contextLabel: 'Manager · Informatique & SI',
+          canCreate: true,
+          canFilterDept: false,
+          nav: [
+            { id: 'dashboard', label: 'Tableau de bord', icon: 'home' },
+            { id: 'requests', label: 'Demandes d’achat', icon: 'cart', active: true },
+            { id: 'orders', label: 'Commandes', icon: 'box' }
+          ]
+        },
+        BUYER: {
+          name: 'Salma Chraibi',
+          initials: 'SC',
+          roleLabel: 'Acheteur',
+          contextLabel: 'Acheteur · Dossiers approuvés',
+          canCreate: false,
+          canFilterDept: true,
+          nav: [
+            { id: 'dashboard', label: 'Tableau de bord', icon: 'home' },
+            { id: 'requests', label: 'Demandes d’achat', icon: 'cart', active: true },
+            { id: 'orders', label: 'Commandes', icon: 'box' },
+            { id: 'suppliers', label: 'Fournisseurs', icon: 'building' }
+          ]
+        }
+      };
+
+      const STATUS_META = {
+        DRAFT: { label: 'Brouillon' },
+        SUBMITTED: { label: 'Soumise' },
+        APPROVED: { label: 'Approuvée' },
+        REJECTED: { label: 'Refusée' },
+        CANCELLED: { label: 'Annulée' },
+        CLOSED: { label: 'Clôturée' }
+      };
+
+      const DEPARTMENTS = [
+        'Informatique & SI',
+        'Opérations Industrielles',
+        'Logistique & Flotte',
+        'Moyens Généraux',
+        'Ressources Humaines'
+      ];
+
+      // 14 validated Moroccan procurement dossiers (exact integer cents for BigDecimal-safe MAD totals)
+      const REQUESTS = [
+        {
+          id: 'req-0048',
+          reference: 'DA-2026-0048',
+          title: 'Renouvellement postes ingénierie et écrans 27"',
+          department: 'Informatique & SI',
+          fiscalYear: 2026,
+          author: 'Karim El Amrani',
+          createdAt: '2026-04-14',
+          createdTime: '10:24',
+          amountCents: 2300000,
+          confirmedCents: null,
+          requestedCeilingCents: null,
+          status: 'SUBMITTED',
+          linesCount: 3,
+          ordersPhase: null,
+          ordersSummary: null,
+          pendingCeilingIncrease: false,
+          hasOrders: false
+        },
+        {
+          id: 'req-0047',
+          reference: 'DA-2026-0047',
+          title: 'Licences annuelles cybersécurité EDR & SIEM',
+          department: 'Informatique & SI',
+          fiscalYear: 2026,
+          author: 'Karim El Amrani',
+          createdAt: '2026-04-11',
+          createdTime: '15:40',
+          amountCents: 14850000,
+          confirmedCents: null,
+          requestedCeilingCents: null,
+          status: 'DRAFT',
+          linesCount: 2,
+          ordersPhase: null,
+          ordersSummary: null,
+          pendingCeilingIncrease: false,
+          hasOrders: false
+        },
+        {
+          id: 'req-0046',
+          reference: 'DA-2026-0046',
+          title: 'Équipements de sécurité et capteurs ligne B',
+          department: 'Opérations Industrielles',
+          fiscalYear: 2026,
+          author: 'Youssef Bennani',
+          createdAt: '2026-04-09',
+          createdTime: '09:15',
+          amountCents: 8420000,
+          confirmedCents: null,
+          requestedCeilingCents: null,
+          status: 'SUBMITTED',
+          linesCount: 4,
+          ordersPhase: null,
+          ordersSummary: null,
+          pendingCeilingIncrease: false,
+          hasOrders: false
+        },
+        {
+          id: 'req-0045',
+          reference: 'DA-2026-0045',
+          title: 'Serveurs rack et onduleurs datacenter Casablanca',
+          department: 'Informatique & SI',
+          fiscalYear: 2026,
+          author: 'Karim El Amrani',
+          createdAt: '2026-04-04',
+          createdTime: '14:05',
+          amountCents: 6500000,
+          confirmedCents: 6150000,
+          requestedCeilingCents: null,
+          status: 'APPROVED',
+          linesCount: 3,
+          ordersPhase: 'CONFIRMED',
+          ordersSummary: '3/3 cmd. confirmées',
+          pendingCeilingIncrease: false,
+          hasOrders: true
+        },
+        {
+          id: 'req-0044',
+          reference: 'DA-2026-0044',
+          title: 'Pièces de rechange hydrauliques presse n°4',
+          department: 'Opérations Industrielles',
+          fiscalYear: 2026,
+          author: 'Youssef Bennani',
+          createdAt: '2026-03-30',
+          createdTime: '11:32',
+          amountCents: 2300000,
+          confirmedCents: null,
+          requestedCeilingCents: 3000000,
+          status: 'APPROVED',
+          linesCount: 4,
+          ordersPhase: 'DRAFT_ORDERS',
+          ordersSummary: '2 brouillons de commande',
+          pendingCeilingIncrease: true,
+          hasOrders: false
+        },
+        {
+          id: 'req-0043',
+          reference: 'DA-2026-0043',
+          title: 'Maintenance préventive flotte véhicules utilitaires',
+          department: 'Logistique & Flotte',
+          fiscalYear: 2026,
+          author: 'Rachid Tazi',
+          createdAt: '2026-03-25',
+          createdTime: '16:18',
+          amountCents: 4275000,
+          confirmedCents: null,
+          requestedCeilingCents: null,
+          status: 'APPROVED',
+          linesCount: 2,
+          ordersPhase: 'NO_ORDERS',
+          ordersSummary: 'Commandes à préparer',
+          pendingCeilingIncrease: false,
+          hasOrders: false
+        },
+        {
+          id: 'req-0042',
+          reference: 'DA-2026-0042',
+          title: 'Mobilier ergonomique salle de réunion siège',
+          department: 'Moyens Généraux',
+          fiscalYear: 2026,
+          author: 'Hajar Idrissi',
+          createdAt: '2026-03-19',
+          createdTime: '08:50',
+          amountCents: 3640000,
+          confirmedCents: null,
+          requestedCeilingCents: null,
+          status: 'SUBMITTED',
+          linesCount: 5,
+          ordersPhase: null,
+          ordersSummary: null,
+          pendingCeilingIncrease: false,
+          hasOrders: false
+        },
+        {
+          id: 'req-0041',
+          reference: 'DA-2026-0041',
+          title: 'Prestation audit ISO 27001 et tests d’intrusion',
+          department: 'Informatique & SI',
+          fiscalYear: 2027,
+          author: 'Karim El Amrani',
+          createdAt: '2026-03-14',
+          createdTime: '13:45',
+          amountCents: 11200000,
+          confirmedCents: null,
+          requestedCeilingCents: null,
+          status: 'APPROVED',
+          linesCount: 2,
+          ordersPhase: 'DRAFT_ORDERS',
+          ordersSummary: '1 brouillon de commande',
+          pendingCeilingIncrease: false,
+          hasOrders: false
+        },
+        {
+          id: 'req-0039',
+          reference: 'DA-2026-0039',
+          title: 'Formation certification gestion des stocks ERP',
+          department: 'Ressources Humaines',
+          fiscalYear: 2026,
+          author: 'Amina Berrada',
+          createdAt: '2026-03-08',
+          createdTime: '10:12',
+          amountCents: 1860000,
+          confirmedCents: null,
+          requestedCeilingCents: null,
+          status: 'REJECTED',
+          linesCount: 1,
+          ordersPhase: null,
+          ordersSummary: null,
+          pendingCeilingIncrease: false,
+          hasOrders: false
+        },
+        {
+          id: 'req-0037',
+          reference: 'DA-2026-0037',
+          title: 'Fournitures consommables impression et archivage',
+          department: 'Moyens Généraux',
+          fiscalYear: 2026,
+          author: 'Hajar Idrissi',
+          createdAt: '2026-02-26',
+          createdTime: '11:05',
+          amountCents: 985000,
+          confirmedCents: 942000,
+          requestedCeilingCents: null,
+          status: 'CLOSED',
+          linesCount: 6,
+          ordersPhase: 'CLOSED',
+          ordersSummary: '2/2 cmd. clôturées',
+          pendingCeilingIncrease: false,
+          hasOrders: true
+        },
+        {
+          id: 'req-0035',
+          reference: 'DA-2026-0035',
+          title: 'Équipements réseau Wi-Fi 6 entrepôt Tanger',
+          department: 'Informatique & SI',
+          fiscalYear: 2026,
+          author: 'Karim El Amrani',
+          createdAt: '2026-02-18',
+          createdTime: '15:20',
+          amountCents: 5430000,
+          confirmedCents: 5290000,
+          requestedCeilingCents: null,
+          status: 'CLOSED',
+          linesCount: 3,
+          ordersPhase: 'CLOSED',
+          ordersSummary: '2/2 cmd. clôturées',
+          pendingCeilingIncrease: false,
+          hasOrders: true
+        },
+        {
+          id: 'req-0033',
+          reference: 'DA-2026-0033',
+          title: 'Location nacelle élévatrice chantier extension',
+          department: 'Logistique & Flotte',
+          fiscalYear: 2026,
+          author: 'Rachid Tazi',
+          createdAt: '2026-02-10',
+          createdTime: '09:30',
+          amountCents: 2790000,
+          confirmedCents: null,
+          requestedCeilingCents: null,
+          status: 'CANCELLED',
+          linesCount: 1,
+          ordersPhase: 'CANCELLED_BEFORE_ORDER',
+          ordersSummary: 'Annulée avant commande',
+          pendingCeilingIncrease: false,
+          hasOrders: false
+        },
+        {
+          id: 'req-0031',
+          reference: 'DA-2026-0031',
+          title: 'Achat chariots électriques manutention quai B',
+          department: 'Logistique & Flotte',
+          fiscalYear: 2026,
+          author: 'Rachid Tazi',
+          createdAt: '2026-02-02',
+          createdTime: '14:50',
+          amountCents: 7800000,
+          confirmedCents: 7650000,
+          requestedCeilingCents: null,
+          status: 'CANCELLED',
+          linesCount: 2,
+          ordersPhase: 'CANCELLED_WITH_ORDERS',
+          ordersSummary: '1/1 cmd. annulée avec preuve',
+          pendingCeilingIncrease: false,
+          hasOrders: true
+        },
+        {
+          id: 'req-0029',
+          reference: 'DA-2026-0029',
+          title: 'Renouvellement câblage fibre optique bâtiment C',
+          department: 'Informatique & SI',
+          fiscalYear: 2026,
+          author: 'Karim El Amrani',
+          createdAt: '2026-01-22',
+          createdTime: '16:05',
+          amountCents: 3150000,
+          confirmedCents: null,
+          requestedCeilingCents: null,
+          status: 'REJECTED',
+          linesCount: 2,
+          ordersPhase: null,
+          ordersSummary: null,
+          pendingCeilingIncrease: false,
+          hasOrders: false
+        }
+      ];
+
+      const state = {
+        role: 'FINANCE',
+        viewMode: 'data',
+        tab: 'all',
+        search: '',
+        dept: '',
+        dateFrom: '',
+        dateTo: '',
+        sort: 'date-desc',
+        page: 1,
+        pageSize: 10,
+        selectedId: 'req-0048',
+        detailClosedDesktop: false,
+        detailDrawerOpen: false,
+        openMenuReqId: null,
+        lastMenuTrigger: null,
+        lastDetailTrigger: null
+      };
+
+      const els = {
+        topbar: document.getElementById('app-topbar'),
+        sidebar: document.getElementById('app-sidebar'),
+        main: document.getElementById('main-content'),
+        backdrop: document.getElementById('overlay-backdrop'),
+        menuToggleBtn: document.getElementById('menu-toggle-btn'),
+        sidebarCloseBtn: document.getElementById('sidebar-close-btn'),
+        navList: document.getElementById('sidebar-nav-list'),
+        topbarCount: document.getElementById('topbar-count'),
+        topbarRoleContext: document.getElementById('topbar-role-context'),
+        topbarAvatar: document.getElementById('topbar-avatar'),
+        topbarUserName: document.getElementById('topbar-user-name'),
+        sidebarAvatar: document.getElementById('sidebar-avatar'),
+        sidebarUserName: document.getElementById('sidebar-user-name'),
+        sidebarUserRole: document.getElementById('sidebar-user-role'),
+        newRequestBtn: document.getElementById('new-request-btn'),
+        helpBtn: document.getElementById('help-btn'),
+        notifBtn: document.getElementById('notif-btn'),
+        profileBtn: document.getElementById('profile-btn'),
+        workspaceBtn: document.getElementById('workspace-btn'),
+        logoutBtn: document.getElementById('logout-btn'),
+        kpiGrid: document.getElementById('kpi-grid'),
+        listColumn: document.getElementById('list-column'),
+        masterDetail: document.getElementById('master-detail'),
+        tabsBar: document.getElementById('tabs-bar'),
+        filterSearch: document.getElementById('filter-search'),
+        clearSearchBtn: document.getElementById('clear-search-btn'),
+        filterDept: document.getElementById('filter-dept'),
+        filterDateFrom: document.getElementById('filter-date-from'),
+        filterDateTo: document.getElementById('filter-date-to'),
+        filterSort: document.getElementById('filter-sort'),
+        resetFiltersBtn: document.getElementById('reset-filters-btn'),
+        dateError: document.getElementById('date-range-error'),
+        listRegion: document.getElementById('list-region'),
+        tableWrap: document.getElementById('table-wrap'),
+        tableBody: document.getElementById('table-body'),
+        mobileCards: document.getElementById('mobile-cards'),
+        stateContainer: document.getElementById('state-container'),
+        paginationBar: document.getElementById('pagination-bar'),
+        paginationInfo: document.getElementById('pagination-info'),
+        pageSizeSelect: document.getElementById('page-size-select'),
+        pageButtons: document.getElementById('page-buttons'),
+        detailPanel: document.getElementById('detail-panel'),
+        rowMenuPopover: document.getElementById('row-menu-popover'),
+        resultsLive: document.getElementById('results-live'),
+        toastLive: document.getElementById('toast-live'),
+        previewBar: document.getElementById('preview-bar'),
+        previewToggleBtn: document.getElementById('preview-toggle-btn')
+      };
+
+      DEPARTMENTS.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        els.filterDept.appendChild(opt);
+      });
+
+      const MONTHS_FR = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+      function formatDateFr(iso) {
+        const [y, m, d] = iso.split('-');
+        return `${Number(d)} ${MONTHS_FR[Number(m) - 1]} ${y}`;
+      }
+
+      function formatMad(cents, prefix) {
+        const abs = Math.abs(cents);
+        const whole = Math.floor(abs / 100);
+        const dec = String(abs % 100).padStart(2, '0');
+        const wholeStr = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0');
+        const sign = prefix || (cents < 0 ? '−' : '');
+        return `${sign}${wholeStr},${dec}\u00A0MAD`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function navIconSvg(name) {
+        const icons = {
+          home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>',
+          cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="19.5" r="1.2"/><circle cx="17.5" cy="19.5" r="1.2"/><path d="M3 4h2.4l2.1 11h10.8l2-8H6.3"/></svg>',
+          box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+          layers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="12 3 3 8 12 13 21 8 12 3"/><polyline points="3 13 12 18 21 13"/><polyline points="3 17.5 12 22 21 17.5"/></svg>',
+          building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M9 21v-4h6v4M8 7h.01M12 7h.01M16 7h.01M8 11h.01M12 11h.01M16 11h.01"/></svg>'
+        };
+        return icons[name] || icons.cart;
+      }
+
+      function statusIconSvg(status) {
+        const icons = {
+          DRAFT: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="4.5" stroke-dasharray="2.4 2"/></svg>',
+          SUBMITTED: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5"/><path d="M8 5.2V8l1.8 1.2"/></svg>',
+          APPROVED: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 8.3 6.5 11.3 12.5 5"/></svg>',
+          REJECTED: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5"/></svg>',
+          CANCELLED: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="5"/><path d="M4.8 11.2 11.2 4.8"/></svg>',
+          CLOSED: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="9" height="5.5" rx="1"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></svg>'
+        };
+        return icons[status] || '';
+      }
+
+      const INCREASE_BADGE_HTML = '<span class="increase-badge"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M6 4h6v6"/></svg>Hausse</span>';
+
+      // Role perimeter filtering (RG-V2-ORG-04, RG-V2-ORG-07, RG-V2-ORG-08, S16)
+      function getRoleScopedRequests() {
+        if (state.role === 'MANAGER') {
+          return REQUESTS.filter(r => r.department === 'Informatique & SI');
+        }
+        if (state.role === 'BUYER') {
+          return REQUESTS.filter(r => {
+            if (r.status === 'APPROVED' || r.status === 'CLOSED') return true;
+            if (r.status === 'CANCELLED' && r.hasOrders) return true;
+            return false;
+          });
+        }
+        return REQUESTS.slice();
+      }
+
+      // Tabs adapted cleanly per role
+      function getTabDefinitions() {
+        if (state.role === 'FINANCE') {
+          return [
+            { id: 'all', label: 'Toutes', match: () => true },
+            { id: 'submitted', label: 'À examiner', match: r => r.status === 'SUBMITTED' },
+            { id: 'approved', label: 'Approuvées', match: r => r.status === 'APPROVED' },
+            { id: 'closed', label: 'Clôturées', match: r => r.status === 'CLOSED' },
+            { id: 'other', label: 'Autres', match: r => r.status === 'DRAFT' || r.status === 'REJECTED' || r.status === 'CANCELLED' }
+          ];
+        }
+        if (state.role === 'MANAGER') {
+          return [
+            { id: 'all', label: 'Toutes', match: () => true },
+            { id: 'draft', label: 'Brouillons', match: r => r.status === 'DRAFT' },
+            { id: 'submitted', label: 'Soumises', match: r => r.status === 'SUBMITTED' },
+            { id: 'approved', label: 'Approuvées', match: r => r.status === 'APPROVED' },
+            { id: 'done', label: 'Terminées', match: r => r.status === 'CLOSED' || r.status === 'REJECTED' || r.status === 'CANCELLED' }
+          ];
+        }
+        return [
+          { id: 'all', label: 'Toutes', match: () => true },
+          { id: 'approved', label: 'Approuvées', match: r => r.status === 'APPROVED' },
+          { id: 'closed', label: 'Clôturées', match: r => r.status === 'CLOSED' },
+          { id: 'cancelled', label: 'Annulées (cmd.)', match: r => r.status === 'CANCELLED' && r.hasOrders }
+        ];
+      }
+
+      // Role & state permitted actions (RG-V2-FIN-01: NEVER one-click Approuver!)
+      function getPermittedActions(req) {
+        const actions = [];
+        if (state.role === 'FINANCE') {
+          if (req.status === 'SUBMITTED') {
+            actions.push({ label: 'Examiner la demande', arrow: true, kind: 'primary', msg: `Ouverture de ${req.reference} avec projection budgétaire complète avant décision financière (simulation aperçu).` });
+          } else if (req.status === 'APPROVED' && req.pendingCeilingIncrease) {
+            actions.push({ label: 'Examiner la hausse', arrow: true, kind: 'primary', msg: `Ouverture de la demande de hausse de plafond sur ${req.reference} avec projection de l’écart (simulation aperçu).` });
+          } else if (req.status === 'APPROVED' && !req.hasOrders) {
+            actions.push({ label: 'Consulter le dossier', arrow: true, kind: 'secondary', msg: `Consultation complète du dossier ${req.reference} et de son historique (simulation aperçu).` });
+            actions.push({ label: 'Annuler le dossier', arrow: false, kind: 'danger', msg: `Ouverture de la modale d’annulation avant confirmation (S11) avec motif obligatoire pour ${req.reference} (simulation aperçu).` });
+          } else {
+            actions.push({ label: 'Consulter le dossier', arrow: true, kind: 'secondary', msg: `Consultation du dossier ${req.reference} et de son historique audité (simulation aperçu).` });
+          }
+        } else if (state.role === 'MANAGER') {
+          if (req.status === 'DRAFT') {
+            actions.push({ label: 'Modifier le brouillon', arrow: true, kind: 'primary', msg: `Ouverture du brouillon ${req.reference} en mode édition (/purchase-requests/${req.id}/edit — simulation aperçu).` });
+            actions.push({ label: 'Annuler le brouillon', arrow: false, kind: 'danger', msg: `Demande de confirmation d’annulation du brouillon ${req.reference} (S06 — simulation aperçu).` });
+          } else if (req.status === 'SUBMITTED') {
+            actions.push({ label: 'Consulter la demande', arrow: true, kind: 'secondary', msg: `Consultation du dossier soumis ${req.reference} (simulation aperçu).` });
+            actions.push({ label: 'Annuler la demande', arrow: false, kind: 'danger', msg: `Ouverture de la modale d’annulation avec motif obligatoire pour ${req.reference} (S06 — simulation aperçu).` });
+          } else {
+            actions.push({ label: 'Consulter le dossier', arrow: true, kind: 'secondary', msg: `Consultation du dossier ${req.reference} (simulation aperçu).` });
+          }
+        } else {
+          if (req.status === 'APPROVED') {
+            if (req.ordersPhase === 'CONFIRMED') {
+              actions.push({ label: 'Suivre les commandes', arrow: true, kind: 'primary', msg: `Accès au suivi des commandes confirmées du dossier ${req.reference} (simulation aperçu).` });
+            } else {
+              actions.push({ label: 'Préparer les commandes', arrow: true, kind: 'primary', msg: `Ouverture de la préparation multifournisseur des commandes pour ${req.reference} (S08 — simulation aperçu).` });
+            }
+          } else {
+            actions.push({ label: 'Consulter le dossier', arrow: true, kind: 'secondary', msg: `Consultation du dossier ${req.reference} et des commandes associées (simulation aperçu).` });
+          }
+        }
+        return actions;
+      }
+
+      // Validated ProcureFlow V2 lifecycle steps (no invented manager hierarchy!)
+      function getTimelineSteps(req) {
+        const dt = `${formatDateFr(req.createdAt)}, ${req.createdTime}`;
+        if (req.status === 'DRAFT') {
+          return [
+            { state: 'current', title: 'Brouillon en cours', sub: `Par ${req.author} · ${dt}` },
+            { state: 'pending', title: 'Soumission directe', sub: 'Envoi vers Finance après vérification des lignes' },
+            { state: 'pending', title: 'Décision Finance', sub: 'Approbation ou refus motivé' }
+          ];
+        }
+        if (req.status === 'SUBMITTED') {
+          return [
+            { state: 'done', title: 'Soumise', sub: `Par ${req.department} · ${dt}` },
+            { state: 'current', title: 'Examen Finance', sub: 'Projection budgétaire à consulter' },
+            { state: 'pending', title: 'Décision', sub: 'Approbation ou refus motivé' }
+          ];
+        }
+        if (req.status === 'APPROVED' && req.pendingCeilingIncrease) {
+          return [
+            { state: 'done', title: 'Approuvée Finance', sub: `Plafond initial : ${formatMad(req.amountCents)}` },
+            { state: 'current', title: 'Hausse en attente', sub: `Demandé : ${formatMad(req.requestedCeilingCents)} (+${formatMad(req.requestedCeilingCents - req.amountCents)})` },
+            { state: 'pending', title: 'Confirmation groupée', sub: 'Bloquée jusqu’à décision Finance' }
+          ];
+        }
+        if (req.status === 'APPROVED' && req.ordersPhase === 'CONFIRMED') {
+          return [
+            { state: 'done', title: 'Approuvée Finance', sub: `Plafond : ${formatMad(req.amountCents)}` },
+            { state: 'done', title: 'Commandes confirmées', sub: `${req.ordersSummary} · ${formatMad(req.confirmedCents)}` },
+            { state: 'current', title: 'Réception & clôture', sub: 'Suivi livraisons, factures et contrôle final' }
+          ];
+        }
+        if (req.status === 'APPROVED') {
+          return [
+            { state: 'done', title: 'Approuvée Finance', sub: `Plafond autorisé : ${formatMad(req.amountCents)}` },
+            { state: 'current', title: 'Préparation Achats', sub: req.ordersSummary || 'Brouillons de commande' },
+            { state: 'pending', title: 'Confirmation groupée', sub: 'Couverture complète des lignes approuvées' }
+          ];
+        }
+        if (req.status === 'CLOSED') {
+          return [
+            { state: 'done', title: 'Approuvée & confirmée', sub: `Confirmé : ${formatMad(req.confirmedCents || req.amountCents)}` },
+            { state: 'done', title: 'Réception & facture validées', sub: req.ordersSummary || 'Contrôle conforme' },
+            { state: 'done', title: 'Dossier clôturé', sub: 'Dépense imputée · état terminal' }
+          ];
+        }
+        if (req.status === 'REJECTED') {
+          return [
+            { state: 'done', title: 'Soumise', sub: `Par ${req.department} · ${dt}` },
+            { state: 'rejected', title: 'Refusée par Finance', sub: 'Refus motivé · aucun fonds réservé' }
+          ];
+        }
+        return [
+          { state: 'done', title: 'Dossier enregistré', sub: `Par ${req.author} · ${dt}` },
+          { state: 'rejected', title: 'Dossier annulé', sub: req.ordersSummary || 'État terminal' }
+        ];
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        clearTimeout(toastTimer);
+        els.toastLive.innerHTML = `
+          <div class="toast-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8AD3B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>${escapeHtml(message)}</span>
+            <button type="button" class="toast-close" aria-label="Fermer la notification">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+        `;
+        const closeBtn = els.toastLive.querySelector('.toast-close');
+        if (closeBtn) closeBtn.addEventListener('click', () => { els.toastLive.innerHTML = ''; });
+        toastTimer = setTimeout(() => { els.toastLive.innerHTML = ''; }, 4600);
+      }
+
+      function validateDates() {
+        const invalid = Boolean(state.dateFrom && state.dateTo && state.dateFrom > state.dateTo);
+        els.filterDateFrom.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+        els.filterDateTo.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+        if (invalid) {
+          els.filterDateFrom.setAttribute('aria-describedby', 'date-range-error');
+          els.filterDateTo.setAttribute('aria-describedby', 'date-range-error');
+          if (!els.dateError.textContent.trim()) {
+            els.dateError.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Plage de dates invalide : la date « Du » ne peut pas être postérieure à la date « Au ».</span>';
+          }
+        } else {
+          els.filterDateFrom.removeAttribute('aria-describedby');
+          els.filterDateTo.removeAttribute('aria-describedby');
+          els.dateError.innerHTML = '';
+        }
+        return !invalid;
+      }
+
+      function renderShellForRole() {
+        const actor = ACTORS[state.role];
+        els.topbarRoleContext.textContent = actor.contextLabel;
+        els.topbarAvatar.textContent = actor.initials;
+        els.topbarUserName.textContent = actor.name;
+        els.sidebarAvatar.textContent = actor.initials;
+        els.sidebarUserName.textContent = actor.name;
+        els.sidebarUserRole.textContent = actor.roleLabel;
+        els.newRequestBtn.hidden = !actor.canCreate;
+
+        els.filterDept.hidden = !actor.canFilterDept;
+        if (!actor.canFilterDept) {
+          state.dept = '';
+          els.filterDept.value = '';
+        }
+
+        els.navList.innerHTML = actor.nav.map(item => `
+          <li>
+            <button type="button" class="nav-btn" data-nav="${item.id}" ${item.active ? 'aria-current="page"' : ''}>
+              ${navIconSvg(item.icon)}
+              <span>${escapeHtml(item.label)}</span>
+            </button>
+          </li>
+        `).join('');
+
+        els.navList.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.nav;
+            closeSidebar(true);
+            if (id === 'requests') {
+              showToast('Vous consultez déjà la liste des demandes d’achat.');
+            } else {
+              showToast(`Navigation vers « ${btn.textContent.trim()} » (hors périmètre de cet aperçu).`);
+            }
+          });
+        });
+
+        // Reset tab if invalid for new role
+        const validTabs = getTabDefinitions().map(t => t.id);
+        if (!validTabs.includes(state.tab)) state.tab = 'all';
+      }
+
+      // KPI Cards (88px high, 12px gap, ZERO decorative charts/sparklines/percentages/trends)
+      function renderKpis(scopedItems) {
+        if (state.viewMode === 'loading') {
+          els.kpiGrid.setAttribute('aria-busy', 'true');
+          els.kpiGrid.innerHTML = Array.from({ length: 4 }).map(() => `
+            <article class="kpi-card" aria-hidden="true">
+              <div class="skel" style="width:32px;height:32px;border-radius:6px;flex-shrink:0;"></div>
+              <div style="flex:1;min-width:0;">
+                <div class="skel sm" style="width:55%;margin-top:0;"></div>
+                <div class="skel lg" style="margin-top:6px;"></div>
+                <div class="skel sm" style="width:70%;"></div>
+              </div>
+            </article>
+          `).join('');
+          return;
+        }
+
+        els.kpiGrid.removeAttribute('aria-busy');
+        const isError = state.viewMode === 'error';
+        const items = state.viewMode === 'empty' ? [] : scopedItems;
+        const sum = (arr, fn) => arr.reduce((a, r) => a + fn(r), 0);
+        const plural = (n, s, p) => `${n} ${n > 1 ? p : s}`;
+
+        let cards = [];
+        if (state.role === 'FINANCE') {
+          const submitted = items.filter(r => r.status === 'SUBMITTED');
+          const increases = items.filter(r => r.pendingCeilingIncrease);
+          const approved = items.filter(r => r.status === 'APPROVED');
+          const deltaCents = sum(increases, r => (r.requestedCeilingCents || r.amountCents) - r.amountCents);
+
+          cards = [
+            {
+              iconClass: 'orange',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+              label: 'À examiner',
+              value: isError ? '—' : plural(submitted.length, 'dossier', 'dossiers'),
+              desc: isError ? 'Données indisponibles' : 'Demandes soumises'
+            },
+            {
+              iconClass: 'orange',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.66 3.13 3 7 3s7-1.34 7-3V7"/><path d="M5 12v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5"/></svg>',
+              label: 'Montant à décider',
+              value: isError ? '—' : formatMad(sum(submitted, r => r.amountCents)),
+              desc: isError ? 'Données indisponibles' : 'Demandes à examiner'
+            },
+            {
+              iconClass: 'orange',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>',
+              label: 'Hausses en attente',
+              value: isError ? '—' : formatMad(deltaCents, deltaCents > 0 ? '+' : ''),
+              desc: isError ? 'Données indisponibles' : `${plural(increases.length, 'dossier concerné', 'dossiers concernés')}`
+            },
+            {
+              iconClass: 'green',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>',
+              label: 'Dossiers approuvés',
+              value: isError ? '—' : plural(approved.length, 'dossier', 'dossiers'),
+              desc: isError ? 'Données indisponibles' : 'Plafonds validés'
+            }
+          ];
+        } else if (state.role === 'MANAGER') {
+          const drafts = items.filter(r => r.status === 'DRAFT');
+          const submitted = items.filter(r => r.status === 'SUBMITTED');
+          const approved = items.filter(r => r.status === 'APPROVED');
+
+          cards = [
+            {
+              iconClass: 'neutral',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+              label: 'Brouillons',
+              value: isError ? '—' : plural(drafts.length, 'dossier', 'dossiers'),
+              desc: isError ? 'Données indisponibles' : 'À finaliser avant envoi'
+            },
+            {
+              iconClass: 'orange',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+              label: 'En attente Finance',
+              value: isError ? '—' : formatMad(sum(submitted, r => r.amountCents)),
+              desc: isError ? 'Données indisponibles' : plural(submitted.length, 'demande soumise', 'demandes soumises')
+            },
+            {
+              iconClass: 'green',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>',
+              label: 'Dossiers approuvés',
+              value: isError ? '—' : plural(approved.length, 'dossier', 'dossiers'),
+              desc: isError ? 'Données indisponibles' : 'Plafonds validés'
+            },
+            {
+              iconClass: 'orange',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+              label: 'Total département',
+              value: isError ? '—' : plural(items.length, 'dossier', 'dossiers'),
+              desc: isError ? 'Données indisponibles' : 'Informatique & SI'
+            }
+          ];
+        } else {
+          // BUYER: strictly approved/post-approval metrics ONLY (RG-V2-ORG-08: zero department budget balances!)
+          const toPrepare = items.filter(r => r.status === 'APPROVED' && r.ordersPhase !== 'CONFIRMED');
+          const increases = items.filter(r => r.pendingCeilingIncrease);
+          const confirmed = items.filter(r => r.status === 'APPROVED' && r.ordersPhase === 'CONFIRMED');
+
+          cards = [
+            {
+              iconClass: 'orange',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>',
+              label: 'À préparer',
+              value: isError ? '—' : plural(toPrepare.length, 'dossier', 'dossiers'),
+              desc: isError ? 'Données indisponibles' : 'Commandes en préparation'
+            },
+            {
+              iconClass: 'orange',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.66 3.13 3 7 3s7-1.34 7-3V7"/><path d="M5 12v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5"/></svg>',
+              label: 'Plafonds à répartir',
+              value: isError ? '—' : formatMad(sum(toPrepare, r => r.amountCents)),
+              desc: isError ? 'Données indisponibles' : 'Dossiers avant confirmation'
+            },
+            {
+              iconClass: 'orange',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>',
+              label: 'Hausses en attente',
+              value: isError ? '—' : formatMad(sum(increases, r => r.requestedCeilingCents || 0)),
+              desc: isError ? 'Données indisponibles' : `${plural(increases.length, 'dossier concerné', 'dossiers concernés')}`
+            },
+            {
+              iconClass: 'green',
+              icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></svg>',
+              label: 'Commandes confirmées',
+              value: isError ? '—' : plural(confirmed.length, 'dossier', 'dossiers'),
+              desc: isError ? 'Données indisponibles' : (confirmed.length ? formatMad(sum(confirmed, r => r.confirmedCents || 0)) : 'Aucun groupe confirmé')
+            }
+          ];
+        }
+
+        els.kpiGrid.innerHTML = cards.map(c => `
+          <article class="kpi-card">
+            <span class="kpi-icon-box ${c.iconClass}" aria-hidden="true">${c.icon}</span>
+            <div class="kpi-content">
+              <span class="kpi-label">${escapeHtml(c.label)}</span>
+              <span class="kpi-value">${escapeHtml(c.value)}</span>
+              <span class="kpi-desc">${escapeHtml(c.desc)}</span>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function renderTabs(scopedItems) {
+        if (state.viewMode === 'loading') {
+          els.tabsBar.setAttribute('aria-busy', 'true');
+          els.tabsBar.innerHTML = [78, 96, 98, 86].map(w =>
+            `<span class="skel" style="width:${w}px;height:22px;display:inline-block;" aria-hidden="true"></span>`
+          ).join('');
+          return;
+        }
+
+        els.tabsBar.removeAttribute('aria-busy');
+        const isError = state.viewMode === 'error';
+        const effectiveItems = state.viewMode === 'empty' ? [] : scopedItems;
+        const defs = getTabDefinitions();
+
+        els.tabsBar.innerHTML = defs.map(t => {
+          const count = isError ? '—' : effectiveItems.filter(t.match).length;
+          return `
+            <button type="button" class="tab-btn" data-tab="${t.id}" aria-pressed="${!isError && state.tab === t.id ? 'true' : 'false'}" ${isError ? 'disabled' : ''}>
+              <span>${escapeHtml(t.label)}</span>
+              <span class="tab-count">${count}</span>
+            </button>
+          `;
+        }).join('');
+
+        if (!isError) {
+          els.tabsBar.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.tab = btn.dataset.tab;
+              state.page = 1;
+              render();
+            });
+          });
+        }
+      }
+
+      function updateSortIndicators() {
+        els.filterSort.value = state.sort;
+        const dateBtn = document.querySelector('[data-sort-col="date"]');
+        const amtBtn = document.querySelector('[data-sort-col="amount"]');
+        const thDate = document.getElementById('th-date');
+        const thAmt = document.getElementById('th-amount');
+
+        const isDate = state.sort === 'date-desc' || state.sort === 'date-asc';
+        const isAmt = state.sort === 'amount-desc' || state.sort === 'amount-asc';
+
+        dateBtn.setAttribute('data-sort-active', isDate ? 'true' : 'false');
+        amtBtn.setAttribute('data-sort-active', isAmt ? 'true' : 'false');
+        dateBtn.querySelector('.sort-caret').textContent = isDate ? (state.sort === 'date-asc' ? '↑' : '↓') : '';
+        amtBtn.querySelector('.sort-caret').textContent = isAmt ? (state.sort === 'amount-asc' ? '↑' : '↓') : '';
+
+        if (isDate) thDate.setAttribute('aria-sort', state.sort === 'date-asc' ? 'ascending' : 'descending');
+        else thDate.removeAttribute('aria-sort');
+
+        if (isAmt) thAmt.setAttribute('aria-sort', state.sort === 'amount-asc' ? 'ascending' : 'descending');
+        else thAmt.removeAttribute('aria-sort');
+      }
+
+      function renderDetailPanel(req) {
+        const isNarrow = window.innerWidth <= 1080;
+
+        if (state.viewMode === 'loading') {
+          els.masterDetail.classList.remove('detail-closed');
+          els.detailPanel.hidden = false;
+          els.detailPanel.innerHTML = `
+            <div class="skel lg" style="width:60%;"></div>
+            <div class="skel" style="width:90%;"></div>
+            <div class="skel" style="width:100%;height:38px;"></div>
+            <div class="skel" style="width:50%;"></div>
+            <div class="skel" style="width:85%;"></div>
+            <div class="skel" style="width:80%;"></div>
+            <div class="skel" style="width:100%;height:36px;margin-top:8px;"></div>
+          `;
+          return;
+        }
+
+        if (!req || state.viewMode !== 'data' || (!isNarrow && state.detailClosedDesktop)) {
+          if (!isNarrow) {
+            els.masterDetail.classList.add('detail-closed');
+            els.detailPanel.hidden = true;
+          } else {
+            els.detailPanel.classList.remove('drawer-open');
+            els.detailPanel.hidden = false;
+          }
+          els.detailPanel.innerHTML = '';
+          return;
+        }
+
+        els.masterDetail.classList.remove('detail-closed');
+        els.detailPanel.hidden = false;
+
+        const steps = getTimelineSteps(req);
+        const actions = getPermittedActions(req);
+
+        const metaRows = [
+          { k: 'Département', v: req.department },
+          { k: 'Demandeur', v: req.author },
+          { k: 'Exercice', v: String(req.fiscalYear) },
+          { k: 'Lignes', v: `${req.linesCount} ligne${req.linesCount > 1 ? 's' : ''}` }
+        ];
+        if (req.status === 'APPROVED' || req.status === 'CLOSED' || (req.status === 'CANCELLED' && req.hasOrders)) {
+          metaRows.push({ k: 'Plafond autorisé', v: formatMad(req.amountCents) });
+        }
+        if (req.pendingCeilingIncrease && req.requestedCeilingCents) {
+          metaRows.push({ k: 'Hausse demandée', v: formatMad(req.requestedCeilingCents) });
+        }
+        if (req.confirmedCents) {
+          metaRows.push({ k: 'Total confirmé', v: formatMad(req.confirmedCents) });
+        }
+
+        els.detailPanel.innerHTML = `
+          <div class="detail-header">
+            <h2 class="detail-ref">${escapeHtml(req.reference)}</h2>
+            <button type="button" class="icon-btn" id="detail-close-btn" aria-label="Fermer le panneau de détail">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <p class="detail-title">${escapeHtml(req.title)}</p>
+
+          <div class="detail-summary-row">
+            <span class="status-badge status-${req.status}">
+              ${statusIconSvg(req.status)}
+              <span>${escapeHtml(STATUS_META[req.status].label)}</span>
+            </span>
+            <span class="detail-amount">${escapeHtml(formatMad(req.amountCents))}</span>
+          </div>
+
+          <dl class="detail-meta-list">
+            ${metaRows.map(m => `<dt>${escapeHtml(m.k)}</dt><dd>${escapeHtml(m.v)}</dd>`).join('')}
+          </dl>
+
+          <h3 class="detail-section-title">Suivi du dossier</h3>
+          <ol class="timeline">
+            ${steps.map(s => `
+              <li class="timeline-step ${s.state}">
+                <span class="step-node" aria-hidden="true">
+                  ${s.state === 'done'
+                    ? '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 8.5 6.5 11.5 12.5 5"/></svg>'
+                    : (s.state === 'current'
+                      ? '<svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="4" cy="4" r="3"/></svg>'
+                      : (s.state === 'rejected'
+                        ? '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5"/></svg>'
+                        : ''))}
+                </span>
+                <div>
+                  <div class="step-label">${escapeHtml(s.title)}</div>
+                  <div class="step-sub">${escapeHtml(s.sub)}</div>
+                </div>
+              </li>
+            `).join('')}
+          </ol>
+
+          <div class="detail-actions">
+            ${actions.map(a => `
+              <button type="button" class="${a.kind === 'primary' ? 'btn-primary' : (a.kind === 'danger' ? 'btn-danger-outline' : 'btn-secondary')}" data-action-msg="${escapeHtml(a.msg)}">
+                <span>${escapeHtml(a.label)}</span>
+                ${a.arrow ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>' : ''}
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        document.getElementById('detail-close-btn').addEventListener('click', () => {
+          if (window.innerWidth <= 1080) {
+            closeDetailDrawer(true);
+          } else {
+            state.detailClosedDesktop = true;
+            renderDetailPanel(null);
+          }
+        });
+
+        els.detailPanel.querySelectorAll('[data-action-msg]').forEach(btn => {
+          btn.addEventListener('click', () => showToast(btn.dataset.actionMsg));
+        });
+      }
+
+      // Floating contextual row menu
+      function closeRowMenu(restoreFocus) {
+        if (els.rowMenuPopover.hidden) return;
+        els.rowMenuPopover.hidden = true;
+        els.rowMenuPopover.innerHTML = '';
+        if (state.lastMenuTrigger) {
+          state.lastMenuTrigger.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) state.lastMenuTrigger.focus();
+        }
+        state.openMenuReqId = null;
+        state.lastMenuTrigger = null;
+      }
+
+      function openRowMenu(req, triggerBtn) {
+        if (state.openMenuReqId === req.id && !els.rowMenuPopover.hidden) {
+          closeRowMenu(true);
+          return;
+        }
+        closeRowMenu(false);
+
+        const actions = getPermittedActions(req);
+        const items = [
+          ...actions.map(a => ({ label: a.label, kind: a.kind, type: 'toast', msg: a.msg })),
+          { label: 'Afficher le panneau détail', kind: 'default', type: 'inspect' }
+        ];
+
+        els.rowMenuPopover.innerHTML = items.map((it, idx) => `
+          <button type="button" role="menuitem" class="menu-item-btn ${it.kind === 'primary' ? 'primary' : (it.kind === 'danger' ? 'danger' : '')}" data-menu-idx="${idx}">
+            ${escapeHtml(it.label)}
+          </button>
+        `).join('');
+
+        els.rowMenuPopover.hidden = false;
+        const rect = triggerBtn.getBoundingClientRect();
+        const popW = els.rowMenuPopover.offsetWidth || 200;
+        const popH = els.rowMenuPopover.offsetHeight || 110;
+        let left = Math.min(window.innerWidth - popW - 12, Math.max(12, rect.right - popW));
+        let top = rect.bottom + 4;
+        if (top + popH > window.innerHeight - 54) {
+          top = Math.max(12, rect.top - popH - 4);
+        }
+        els.rowMenuPopover.style.left = `${left}px`;
+        els.rowMenuPopover.style.top = `${top}px`;
+
+        triggerBtn.setAttribute('aria-expanded', 'true');
+        state.openMenuReqId = req.id;
+        state.lastMenuTrigger = triggerBtn;
+
+        els.rowMenuPopover.querySelectorAll('[data-menu-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = items[Number(btn.dataset.menuIdx)];
+            closeRowMenu(false);
+            if (it.type === 'inspect') {
+              selectRequest(req.id, triggerBtn, true);
+            } else {
+              showToast(it.msg);
+            }
+          });
+        });
+
+        const firstItem = els.rowMenuPopover.querySelector('[role="menuitem"]');
+        if (firstItem) firstItem.focus();
+      }
+
+      function hidePagination() {
+        els.paginationBar.hidden = true;
+        els.paginationInfo.textContent = '';
+        els.pageButtons.innerHTML = '';
+      }
+
+      function renderSkeleton() {
+        els.listRegion.setAttribute('aria-busy', 'true');
+        els.stateContainer.hidden = true;
+        els.tableWrap.style.display = '';
+        els.mobileCards.style.display = '';
+        hidePagination();
+        els.topbarCount.textContent = '…';
+
+        els.tableBody.innerHTML = Array.from({ length: 7 }).map(() => `
+          <tr>
+            <td><div class="skel" style="width:76%;"></div><div class="skel sm" style="width:42%;"></div></td>
+            <td><div class="skel" style="width:105px;"></div></td>
+            <td><div class="skel" style="width:76px;"></div></td>
+            <td class="num"><div class="skel amt"></div></td>
+            <td><div class="skel badge"></div></td>
+            <td class="menu-col"><div class="skel" style="width:20px;margin-left:auto;"></div></td>
+          </tr>
+        `).join('');
+
+        els.mobileCards.innerHTML = Array.from({ length: 4 }).map(() => `
+          <div class="m-card">
+            <div class="skel" style="width:70%;"></div>
+            <div class="skel sm" style="width:45%;"></div>
+          </div>
+        `).join('');
+
+        els.resultsLive.textContent = 'Chargement des demandes d’achat en cours.';
+      }
+
+      function renderEmpty(hasActiveFilters) {
+        els.listRegion.setAttribute('aria-busy', 'false');
+        els.tableWrap.style.display = 'none';
+        els.mobileCards.style.display = 'none';
+        hidePagination();
+        els.stateContainer.hidden = false;
+        els.topbarCount.textContent = '0';
+
+        const canCreate = ACTORS[state.role].canCreate && !hasActiveFilters;
+        const title = hasActiveFilters ? 'Aucune demande ne correspond à vos filtres' : 'Aucune demande d’achat dans votre périmètre';
+        const desc = hasActiveFilters
+          ? 'Ajustez la recherche, la plage de dates ou réinitialisez les filtres actifs.'
+          : (state.role === 'BUYER'
+            ? 'Les dossiers approuvés financièrement apparaîtront ici dès qu’ils seront prêts pour la préparation des commandes.'
+            : (state.role === 'MANAGER'
+              ? 'Créez une première demande d’achat pour votre département Informatique & SI.'
+              : 'Aucune demande d’achat n’est enregistrée dans les départements suivis.'));
+
+        els.stateContainer.innerHTML = `
+          <div class="state-panel">
+            <div class="state-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </div>
+            <h2 class="state-title">${escapeHtml(title)}</h2>
+            <p class="state-desc">${escapeHtml(desc)}</p>
+            ${hasActiveFilters
+              ? '<button type="button" class="btn-secondary" id="empty-reset-btn">Réinitialiser</button>'
+              : (canCreate ? '<button type="button" class="btn-primary" id="empty-create-btn">Nouvelle demande</button>' : '')
+            }
+          </div>
+        `;
+
+        const resetBtn = document.getElementById('empty-reset-btn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            resetFilters();
+            if (state.viewMode === 'empty') setViewMode('data');
+          });
+        }
+        const createBtn = document.getElementById('empty-create-btn');
+        if (createBtn) {
+          createBtn.addEventListener('click', () => {
+            if (!ACTORS[state.role].canCreate) return;
+            showToast('Ouverture du formulaire « Nouvelle demande » (/purchase-requests/new — simulation aperçu).');
+          });
+        }
+        renderDetailPanel(null);
+        els.resultsLive.textContent = title;
+      }
+
+      function renderError() {
+        els.listRegion.setAttribute('aria-busy', 'false');
+        els.tableWrap.style.display = 'none';
+        els.mobileCards.style.display = 'none';
+        hidePagination();
+        els.stateContainer.hidden = false;
+        els.topbarCount.textContent = '—';
+
+        els.stateContainer.innerHTML = `
+          <div class="state-panel" role="alert">
+            <div class="state-icon error" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <h2 class="state-title">Impossible de charger les demandes d’achat</h2>
+            <p class="state-desc">Le service est momentanément indisponible. Aucune donnée n’a été modifiée.</p>
+            <div class="state-code">HTTP 503 · GET /api/purchase-requests</div>
+            <button type="button" class="btn-primary" id="retry-load-btn">Réessayer</button>
+          </div>
+        `;
+
+        document.getElementById('retry-load-btn').addEventListener('click', () => {
+          setViewMode('data');
+          showToast('Liste des demandes d’achat rechargée avec succès.');
+        });
+        renderDetailPanel(null);
+      }
+
+      function renderPagination(totalItems, totalPages, startIdx, endIdx) {
+        els.paginationBar.hidden = false;
+        els.paginationInfo.textContent = `${startIdx}–${endIdx} résultats sur ${totalItems}`;
+        els.pageSizeSelect.value = String(state.pageSize);
+
+        const btns = [];
+        btns.push(`<button type="button" class="page-btn" data-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''} aria-label="Page précédente"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg></button>`);
+        for (let p = 1; p <= totalPages; p++) {
+          btns.push(`<button type="button" class="page-btn" data-page="${p}" ${p === state.page ? 'aria-current="page"' : ''}>${p}</button>`);
+        }
+        btns.push(`<button type="button" class="page-btn" data-page="${state.page + 1}" ${state.page >= totalPages ? 'disabled' : ''} aria-label="Page suivante"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg></button>`);
+        els.pageButtons.innerHTML = btns.join('');
+
+        els.pageButtons.querySelectorAll('.page-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = Number(btn.dataset.page);
+            if (target >= 1 && target <= totalPages) {
+              state.page = target;
+              render();
+            }
+          });
+        });
+      }
+
+      function selectRequest(reqId, triggerEl, forceOpenDrawer) {
+        state.selectedId = reqId;
+        state.detailClosedDesktop = false;
+        const scoped = getRoleScopedRequests();
+        const found = scoped.find(r => r.id === reqId);
+
+        document.querySelectorAll('#table-body tr').forEach(tr => {
+          const isSel = tr.dataset.reqId === reqId;
+          tr.classList.toggle('selected', isSel);
+          const btn = tr.querySelector('.req-title-btn');
+          if (btn) {
+            if (isSel) btn.setAttribute('aria-current', 'true');
+            else btn.removeAttribute('aria-current');
+          }
+        });
+        document.querySelectorAll('#mobile-cards .m-card').forEach(card => {
+          const isSel = card.dataset.reqId === reqId;
+          card.classList.toggle('selected', isSel);
+          const btn = card.querySelector('.req-title-btn');
+          if (btn) {
+            if (isSel) btn.setAttribute('aria-current', 'true');
+            else btn.removeAttribute('aria-current');
+          }
+        });
+
+        renderDetailPanel(found);
+
+        if (window.innerWidth <= 1080 && (forceOpenDrawer || triggerEl)) {
+          openDetailDrawer(triggerEl);
+        }
+      }
+
+      function render() {
+        closeRowMenu(false);
+        const scoped = getRoleScopedRequests();
+        const datesValid = validateDates();
+
+        renderKpis(scoped);
+        renderTabs(scoped);
+        updateSortIndicators();
+
+        const hasFilters = Boolean(state.search.trim() || state.dept || state.dateFrom || state.dateTo || state.tab !== 'all');
+        els.clearSearchBtn.hidden = !state.search.trim();
+        els.resetFiltersBtn.hidden = !hasFilters;
+
+        if (state.viewMode === 'loading') {
+          renderSkeleton();
+          renderDetailPanel(null);
+          return;
+        }
+        if (state.viewMode === 'error') {
+          renderError();
+          return;
+        }
+        if (state.viewMode === 'empty') {
+          renderEmpty(false);
+          return;
+        }
+
+        els.topbarCount.textContent = String(scoped.length);
+
+        const activeTabDef = getTabDefinitions().find(t => t.id === state.tab) || getTabDefinitions()[0];
+        const q = state.search.trim().toLowerCase();
+
+        const filtered = scoped.filter(r => {
+          if (!activeTabDef.match(r)) return false;
+          if (q && !(r.reference.toLowerCase().includes(q) || r.title.toLowerCase().includes(q) || r.author.toLowerCase().includes(q))) {
+            return false;
+          }
+          if (state.dept && r.department !== state.dept) return false;
+          if (datesValid) {
+            if (state.dateFrom && r.createdAt < state.dateFrom) return false;
+            if (state.dateTo && r.createdAt > state.dateTo) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          let cmp = 0;
+          if (state.sort === 'date-desc') cmp = b.createdAt.localeCompare(a.createdAt);
+          else if (state.sort === 'date-asc') cmp = a.createdAt.localeCompare(b.createdAt);
+          else if (state.sort === 'amount-desc') cmp = b.amountCents - a.amountCents;
+          else if (state.sort === 'amount-asc') cmp = a.amountCents - b.amountCents;
+          else if (state.sort === 'ref-asc') cmp = a.reference.localeCompare(b.reference);
+          return cmp !== 0 ? cmp : a.id.localeCompare(b.id);
+        });
+
+        if (filtered.length === 0) {
+          renderEmpty(hasFilters);
+          return;
+        }
+
+        els.listRegion.setAttribute('aria-busy', 'false');
+        els.stateContainer.hidden = true;
+        els.tableWrap.style.display = '';
+        els.mobileCards.style.display = '';
+
+        const totalItems = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / state.pageSize));
+        if (state.page > totalPages) state.page = totalPages;
+
+        const start = (state.page - 1) * state.pageSize;
+        const pageItems = filtered.slice(start, start + state.pageSize);
+
+        // Ensure selected row exists in visible page or scoped list
+        if (!pageItems.some(r => r.id === state.selectedId)) {
+          state.selectedId = pageItems[0].id;
+        }
+        const selectedReq = pageItems.find(r => r.id === state.selectedId) || pageItems[0];
+
+        els.tableBody.innerHTML = pageItems.map(r => {
+          const isSel = r.id === state.selectedId;
+          return `
+            <tr data-req-id="${r.id}" class="${isSel ? 'selected' : ''}">
+              <td>
+                <button type="button" class="req-title-btn" data-select-id="${r.id}" ${isSel ? 'aria-current="true"' : ''}>
+                  <span class="req-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}</span>
+                  <span class="req-ref">${escapeHtml(r.reference)}</span>
+                </button>
+              </td>
+              <td class="dept-cell" title="${escapeHtml(r.department)}">${escapeHtml(r.department)}</td>
+              <td class="date-cell">${formatDateFr(r.createdAt)}</td>
+              <td class="num amount-cell">${escapeHtml(formatMad(r.amountCents))}</td>
+              <td>
+                <span class="status-cell-stack">
+                  <span class="status-badge status-${r.status}">
+                    ${statusIconSvg(r.status)}
+                    <span>${escapeHtml(STATUS_META[r.status].label)}</span>
+                  </span>
+                  ${r.pendingCeilingIncrease ? INCREASE_BADGE_HTML : ''}
+                </span>
+              </td>
+              <td class="menu-col">
+                <button type="button" class="row-menu-trigger" data-menu-req="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Actions pour ${escapeHtml(r.reference)}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        els.mobileCards.innerHTML = pageItems.map(r => {
+          const isSel = r.id === state.selectedId;
+          return `
+            <article class="m-card ${isSel ? 'selected' : ''}" data-req-id="${r.id}">
+              <div class="m-card-head">
+                <button type="button" class="req-title-btn" data-select-id="${r.id}" ${isSel ? 'aria-current="true"' : ''}>
+                  <span class="req-title">${escapeHtml(r.title)}</span>
+                  <span class="req-ref">${escapeHtml(r.reference)} · ${formatDateFr(r.createdAt)}</span>
+                </button>
+                <button type="button" class="row-menu-trigger" data-menu-req="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Actions pour ${escapeHtml(r.reference)}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+                </button>
+              </div>
+              <div class="m-card-meta">
+                <span>${escapeHtml(r.department)} · ${r.linesCount} ligne${r.linesCount > 1 ? 's' : ''}</span>
+                ${r.ordersSummary ? `<span>${escapeHtml(r.ordersSummary)}</span>` : ''}
+              </div>
+              <div class="m-card-foot">
+                <span class="status-cell-stack">
+                  <span class="status-badge status-${r.status}">
+                    ${statusIconSvg(r.status)}
+                    <span>${escapeHtml(STATUS_META[r.status].label)}</span>
+                  </span>
+                  ${r.pendingCeilingIncrease ? INCREASE_BADGE_HTML : ''}
+                </span>
+                <span class="amount-cell">${escapeHtml(formatMad(r.amountCents))}</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        // Bind row clicks & contextual menus
+        els.tableBody.querySelectorAll('tr').forEach(tr => {
+          tr.addEventListener('click', e => {
+            if (e.target.closest('.row-menu-trigger')) return;
+            const btn = tr.querySelector('[data-select-id]');
+            selectRequest(tr.dataset.reqId, btn, window.innerWidth <= 1080);
+          });
+        });
+
+        els.mobileCards.querySelectorAll('[data-select-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectRequest(btn.dataset.selectId, btn, true);
+          });
+        });
+
+        document.querySelectorAll('[data-menu-req]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const req = pageItems.find(x => x.id === btn.dataset.menuReq);
+            if (req) openRowMenu(req, btn);
+          });
+        });
+
+        renderPagination(totalItems, totalPages, start + 1, Math.min(start + state.pageSize, totalItems));
+        renderDetailPanel(selectedReq);
+        els.resultsLive.textContent = `${totalItems} demande${totalItems > 1 ? 's' : ''} affichée${totalItems > 1 ? 's' : ''}.`;
+      }
+
+      function resetFilters() {
+        state.tab = 'all';
+        state.search = '';
+        state.dept = '';
+        state.dateFrom = '';
+        state.dateTo = '';
+        state.page = 1;
+        els.filterSearch.value = '';
+        els.filterDept.value = '';
+        els.filterDateFrom.value = '';
+        els.filterDateTo.value = '';
+        render();
+      }
+
+      function setRole(role) {
+        state.role = role;
+        state.tab = 'all';
+        state.page = 1;
+        state.detailClosedDesktop = false;
+        document.querySelectorAll('[data-role]').forEach(btn => {
+          btn.setAttribute('aria-pressed', btn.dataset.role === role ? 'true' : 'false');
+        });
+        renderShellForRole();
+        render();
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        document.querySelectorAll('[data-view]').forEach(btn => {
+          btn.setAttribute('aria-pressed', btn.dataset.view === mode ? 'true' : 'false');
+        });
+        render();
+      }
+
+      // Overlay focus-trap helpers (Sidebar drawer <= 1280px & Detail drawer <= 1080px)
+      function getFocusables(container) {
+        return Array.from(container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+          .filter(el => el.offsetParent !== null);
+      }
+
+      function openSidebar() {
+        closeDetailDrawer(false);
+        els.sidebar.classList.add('open');
+        els.backdrop.classList.add('open');
+        els.menuToggleBtn.setAttribute('aria-expanded', 'true');
+        els.main.inert = true;
+        els.topbar.inert = true;
+        els.sidebarCloseBtn.focus();
+      }
+
+      function closeSidebar(restoreFocus) {
+        if (!els.sidebar.classList.contains('open')) return;
+        els.sidebar.classList.remove('open');
+        els.backdrop.classList.remove('open');
+        els.menuToggleBtn.setAttribute('aria-expanded', 'false');
+        els.main.inert = false;
+        els.topbar.inert = false;
+        if (restoreFocus && window.innerWidth <= 1280) {
+          els.menuToggleBtn.focus();
+        }
+      }
+
+      function openDetailDrawer(triggerEl) {
+        if (window.innerWidth > 1080) return;
+        closeSidebar(false);
+        state.detailDrawerOpen = true;
+        state.lastDetailTrigger = triggerEl || document.activeElement;
+        els.detailPanel.setAttribute('role', 'dialog');
+        els.detailPanel.setAttribute('aria-modal', 'true');
+        els.detailPanel.classList.add('drawer-open');
+        els.backdrop.classList.add('open');
+        els.topbar.inert = true;
+        els.sidebar.inert = true;
+        els.kpiGrid.inert = true;
+        els.listColumn.inert = true;
+        const closeBtn = document.getElementById('detail-close-btn');
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeDetailDrawer(restoreFocus) {
+        if (!state.detailDrawerOpen) return;
+        state.detailDrawerOpen = false;
+        els.detailPanel.removeAttribute('role');
+        els.detailPanel.removeAttribute('aria-modal');
+        els.detailPanel.classList.remove('drawer-open');
+        els.backdrop.classList.remove('open');
+        els.topbar.inert = false;
+        els.sidebar.inert = false;
+        els.kpiGrid.inert = false;
+        els.listColumn.inert = false;
+        if (restoreFocus && state.lastDetailTrigger && typeof state.lastDetailTrigger.focus === 'function') {
+          state.lastDetailTrigger.focus();
+        }
+        state.lastDetailTrigger = null;
+      }
+
+      function syncPreviewHeight() {
+        const isCollapsed = els.previewBar.classList.contains('collapsed');
+        const h = isCollapsed ? 44 : Math.max(44, els.previewBar.offsetHeight);
+        document.documentElement.style.setProperty('--pf-preview-h', `${h}px`);
+      }
+
+      function setPreviewCollapsed(collapsed) {
+        els.previewBar.classList.toggle('collapsed', collapsed);
+        els.previewToggleBtn.textContent = collapsed ? 'Ouvrir' : 'Masquer';
+        els.previewToggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        syncPreviewHeight();
+      }
+
+      // Global keyboard & click handlers
+      els.menuToggleBtn.addEventListener('click', openSidebar);
+      els.sidebarCloseBtn.addEventListener('click', () => closeSidebar(true));
+      els.backdrop.addEventListener('click', () => {
+        closeSidebar(true);
+        closeDetailDrawer(true);
+      });
+
+      document.addEventListener('click', e => {
+        if (!els.rowMenuPopover.hidden && !e.target.closest('#row-menu-popover') && !e.target.closest('.row-menu-trigger')) {
+          closeRowMenu(false);
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (!els.rowMenuPopover.hidden) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeRowMenu(true);
+            return;
+          }
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const items = Array.from(els.rowMenuPopover.querySelectorAll('[role="menuitem"]'));
+            if (!items.length) return;
+            const idx = items.indexOf(document.activeElement);
+            const next = e.key === 'ArrowDown'
+              ? (idx + 1) % items.length
+              : (idx - 1 + items.length) % items.length;
+            items[next].focus();
+            return;
+          }
+        }
+        if (els.sidebar.classList.contains('open')) {
+          if (e.key === 'Escape') {
+            closeSidebar(true);
+          } else if (e.key === 'Tab') {
+            const list = getFocusables(els.sidebar);
+            if (!list.length) return;
+            if (e.shiftKey && document.activeElement === list[0]) { e.preventDefault(); list[list.length - 1].focus(); }
+            else if (!e.shiftKey && document.activeElement === list[list.length - 1]) { e.preventDefault(); list[0].focus(); }
+          }
+          return;
+        }
+        if (state.detailDrawerOpen) {
+          if (e.key === 'Escape') {
+            closeDetailDrawer(true);
+          } else if (e.key === 'Tab') {
+            const list = getFocusables(els.detailPanel);
+            if (!list.length) return;
+            if (e.shiftKey && document.activeElement === list[0]) { e.preventDefault(); list[list.length - 1].focus(); }
+            else if (!e.shiftKey && document.activeElement === list[list.length - 1]) { e.preventDefault(); list[0].focus(); }
+          }
+        }
+      });
+
+      let wasNarrow = window.innerWidth <= 1080;
+      window.addEventListener('resize', () => {
+        const isNarrow = window.innerWidth <= 1080;
+        if (window.innerWidth > 1280) closeSidebar(false);
+        if (wasNarrow !== isNarrow) {
+          closeDetailDrawer(false);
+          if (!isNarrow) {
+            els.detailPanel.removeAttribute('role');
+            els.detailPanel.removeAttribute('aria-modal');
+            els.detailPanel.classList.remove('drawer-open');
+            els.backdrop.classList.remove('open');
+            els.topbar.inert = false;
+            els.sidebar.inert = false;
+            els.kpiGrid.inert = false;
+            els.listColumn.inert = false;
+          }
+          wasNarrow = isNarrow;
+        }
+        closeRowMenu(false);
+        syncPreviewHeight();
+        renderDetailPanel(getRoleScopedRequests().find(r => r.id === state.selectedId));
+      });
+
+      // Topbar & Sidebar utility actions
+      els.newRequestBtn.addEventListener('click', () => {
+        if (!ACTORS[state.role].canCreate) return;
+        showToast('Ouverture du formulaire « Nouvelle demande » (/purchase-requests/new — simulation aperçu).');
+      });
+      els.helpBtn.addEventListener('click', () => showToast('Centre d’aide ProcureFlow (simulation aperçu).'));
+      els.notifBtn.addEventListener('click', () => showToast('Aucune nouvelle alerte critique (simulation aperçu).'));
+      els.profileBtn.addEventListener('click', () => showToast(`Session active : ${ACTORS[state.role].name} (${ACTORS[state.role].roleLabel}).`));
+      els.workspaceBtn.addEventListener('click', () => showToast('Espace entreprise unique : Groupe Atlas (RG-V2-ORG-01).'));
+      els.logoutBtn.addEventListener('click', () => {
+        closeSidebar(false);
+        showToast('Déconnexion de la session courante (POST /api/auth/session/logout — simulation aperçu).');
+      });
+
+      // Filters & Sort
+      els.filterSearch.addEventListener('input', e => {
+        state.search = e.target.value;
+        state.page = 1;
+        render();
+      });
+      els.clearSearchBtn.addEventListener('click', () => {
+        state.search = '';
+        els.filterSearch.value = '';
+        state.page = 1;
+        els.filterSearch.focus();
+        render();
+      });
+      els.filterDept.addEventListener('change', e => {
+        state.dept = e.target.value;
+        state.page = 1;
+        render();
+      });
+      els.filterDateFrom.addEventListener('change', e => {
+        state.dateFrom = e.target.value;
+        state.page = 1;
+        render();
+      });
+      els.filterDateTo.addEventListener('change', e => {
+        state.dateTo = e.target.value;
+        state.page = 1;
+        render();
+      });
+      els.filterSort.addEventListener('change', e => {
+        state.sort = e.target.value;
+        state.page = 1;
+        render();
+      });
+
+      document.querySelector('[data-sort-col="date"]').addEventListener('click', () => {
+        state.sort = state.sort === 'date-desc' ? 'date-asc' : 'date-desc';
+        state.page = 1;
+        render();
+      });
+      document.querySelector('[data-sort-col="amount"]').addEventListener('click', () => {
+        state.sort = state.sort === 'amount-desc' ? 'amount-asc' : 'amount-desc';
+        state.page = 1;
+        render();
+      });
+
+      els.resetFiltersBtn.addEventListener('click', resetFilters);
+      els.pageSizeSelect.addEventListener('change', e => {
+        state.pageSize = Number(e.target.value);
+        state.page = 1;
+        render();
+      });
+
+      // Preview bar
+      document.querySelectorAll('[data-role]').forEach(btn => {
+        btn.addEventListener('click', () => setRole(btn.dataset.role));
+      });
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => setViewMode(btn.dataset.view));
+      });
+      els.previewToggleBtn.addEventListener('click', () => {
+        setPreviewCollapsed(!els.previewBar.classList.contains('collapsed'));
+      });
+
+      if (window.innerWidth < 768) {
+        setPreviewCollapsed(true);
+      } else {
+        syncPreviewHeight();
+      }
+
+      renderShellForRole();
+      render();
+    })();
+  </script>
+</body>
+</html>

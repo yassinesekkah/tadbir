@@ -1,150 +1,225 @@
-ProcureFlow — Règles métier MVP
-Version : 1.1 — choix B (plafond financier strict) validé par le porteur du projet ; remplace la V1.0 après revue Architect et QA. Les identifiants RG de la V0.1 sont conservés pour la traçabilité. Les précisions de conception signalées en section 7 doivent être confirmées avant implémentation.
-1. Organisation et droits
-   ID	Règle
-   RG-ORG-01	Chaque utilisateur possède exactement un rôle et appartient à un département. Un compte inactif ne peut pas utiliser l'application ; son historique reste conservé.
-   RG-ORG-02	Seul EMPLOYEE crée des demandes. Il accède uniquement à ses propres demandes et ne choisit ni un autre demandeur ni un autre département. Le département du dossier est fixé à sa création. Un changement ultérieur d'affectation n'altère pas les dossiers existants.
-   RG-ORG-03	Un manager accède aux demandes de son département et ne valide que celles de ce département. Aucun utilisateur ne valide sa propre demande, même après un changement de rôle.
-   RG-ORG-04	Finance consulte les demandes et budgets de tous les départements. BUYER accède uniquement aux demandes financièrement approuvées ou à leurs dossiers de commande (historique inclus), avec les données nécessaires à sa mission. ADMIN administre l'organisation, sans hériter des droits de validation métier.
-   RG-ORG-05	Les contrôles de rôle et d'appartenance sont imposés par le backend pour toute opération, y compris les accès par ID, les listes, les filtres et les agrégats des tableaux de bord.
-   RG-ORG-06	Un département possède au maximum un manager actif. La soumission exige un manager actif. En cas de remplacement, le manager actif du département concerné reprend les demandes en attente. Sans manager actif, aucune validation hiérarchique n'est possible.
+# ProcureFlow — Règles métier du MVP V2
 
+Ce document et le [périmètre fonctionnel V2](project-overview.md) constituent la référence métier validée. Les identifiants `RG-V2` sont propres à ce référentiel. Conserver un identifiant lorsque sa règle est précisée et ne jamais réutiliser un identifiant retiré. Les critères du backlog, les diagrammes et les documents techniques encore en cours de migration doivent être lus à la lumière de cette référence.
 
-Matrice des permissions métier
-— signifie non autorisé. Toutes les actions exigent un compte actif et le respect des préconditions métier.
-Action	EMPLOYEE	MANAGER	FINANCE	BUYER	ADMIN
-Créer, modifier un brouillon, soumettre	Ses demandes	—	—	—	—
-Consulter les demandes	Les siennes	Son département	Toutes	Approuvées financièrement / dossiers de commande	—
-Valider / rejeter au stade manager	—	Son département	—	—	—
-Valider / rejeter au stade Finance	—	—	Oui	—	—
-Annuler avant approbation Finance	Ses demandes	—	—	—	—
-Annuler après approbation, avant confirmation	—	—	Oui	—	—
-Créer, modifier un brouillon de commande, confirmer	—	—	—	Oui	—
-Annuler une commande confirmée / réceptionner	—	—	—	Oui	—
-Gérer les budgets	—	—	Oui	—	—
-Gérer les produits et fournisseurs	—	—	—	Oui	—
-Gérer les utilisateurs et départements	—	—	—	—	Oui
+**Vocabulaire.** Un dossier réunit une demande d'achat et ses commandes. Le plafond est le montant total autorisé avant confirmation groupée. Une part engagée est le montant confirmé d'une commande qui reste à consommer ou à libérer. La clôture d'une commande est sa validation financière finale. La facture courante est la seule version soumise au contrôle à un instant donné.
 
+## Organisation, comptes et responsabilités
 
-Précision proposée : les employés peuvent consulter le catalogue actif pour préparer leurs demandes ; Finance consulte toutes les données nécessaires à son contrôle ; aucun solde budgétaire global n'est exposé par défaut aux autres rôles. L'acheteur voit notamment le plafond autorisé, le total réel et le blocage éventuel pour dépassement du plafond. Les vues détaillées seront précisées dans les User Stories.
-2. Budget
-   ID	Règle
-   RG-BUD-01	Un seul budget existe par département et exercice. Finance crée et ajuste le montant alloué.
-   RG-BUD-02	Disponible = alloué - engagé - consommé. Tous les montants sont non négatifs. Le disponible ne peut jamais être négatif.
-   RG-BUD-03	L'allocation ne peut être diminuée en dessous de la somme engagée et consommée.
-   RG-BUD-04	La validation financière initiale réserve le total estimé de la demande ; si le disponible est insuffisant, l'opération échoue et aucun état ni montant n'est modifié.
-   RG-BUD-05	Une demande approuvée possède un seul engagement budgétaire. Il correspond initialement au montant estimé approuvé, qui constitue le plafond financier immuable du dossier ; à confirmation, il correspond au montant réel de la commande, inférieur ou égal au plafond. Les montants estimé, autorisé et réellement commandé sont conservés séparément, même lorsque les deux premiers sont égaux.
-   RG-BUD-06	L'annulation avant approbation Finance n'a aucun effet budgétaire. Après approbation, l'annulation libère exactement l'engagement actif, une seule fois.
-   RG-BUD-07	La réception complète transforme l'engagement actif en consommation : engagé diminue, consommé augmente du même montant ; le disponible reste inchangé.
-   RG-BUD-08	Les validations, ajustements, annulations et réceptions sont atomiques avec les changements d'état associés. Des opérations concurrentes ne doivent jamais provoquer un dépassement, une double réservation, une double libération ou une double consommation.
-   RG-BUD-09	Les montants sont exprimés en MAD TTC. Les prix unitaires estimés et réels sont strictement positifs ; les valeurs comportant plus de deux décimales significatives sont refusées (pas d'arrondi silencieux). Calculs décimaux exacts avec BigDecimal en Java, sans flottants binaires. Les valeurs comme 12,340 sont équivalentes à 12,34.
-   RG-BUD-10	L'exercice est fixé à la soumission selon la date de référence de l'entreprise. La soumission est bloquée si le budget du département pour cet exercice n'existe pas. Toutes les opérations, y compris après changement d'année, utilisent ce même budget ; aucun transfert entre exercices. Finance peut ajuster ce budget selon RG-BUD-03.
+| ID | Règle |
+| --- | --- |
+| RG-V2-ORG-01 | Une installation sert une seule entreprise. Chaque utilisateur appartient à un seul département et possède un seul rôle parmi ADMIN, MANAGER, FINANCE et BUYER. |
+| RG-V2-ORG-02 | Un compte inactif ne peut ni accéder à l'application ni agir. Son identité et l'historique de ses actions restent conservés. ADMIN désactive et réactive par des actions dédiées. La désactivation révoque toutes les sessions. La réactivation respecte l'unicité du MANAGER actif et ne rouvre aucune ancienne session. |
+| RG-V2-ORG-03 | ADMIN administre les comptes, leurs rôles, les départements et les catégories. Ce rôle n'accorde aucun droit de validation métier. |
+| RG-V2-ORG-04 | Un département compte au plus un MANAGER actif. Le MANAGER actif consulte les dossiers du département et exerce les actions de ce rôle sur ce périmètre. |
+| RG-V2-ORG-05 | Le département d'un dossier est fixé dès sa création. Un changement d'affectation ne déplace ni le dossier ni son historique. |
+| RG-V2-ORG-06 | Le nouveau MANAGER actif reprend les brouillons et poursuit les actions autorisées sur les dossiers soumis. L'ancien perd les accès liés à son ancienne affectation. Sans MANAGER actif, les actions réservées à ce rôle attendent son remplacement. |
+| RG-V2-ORG-07 | FINANCE consulte l'ensemble des demandes et des budgets. BUYER consulte les demandes approuvées financièrement et les dossiers de commande qui en découlent, historique compris. Une demande annulée sans commande sort de son périmètre. |
+| RG-V2-ORG-08 | BUYER voit le plafond, les prix et totaux renseignés et le blocage éventuel pour dépassement, sans accès aux soldes budgétaires globaux ni aux projections réservées à FINANCE. |
+| RG-V2-ORG-09 | Le rôle actif et le périmètre autorisé sont vérifiés à chaque consultation ou action. Les accès par identifiant, documents, historiques, listes, filtres, compteurs et tableaux de bord respectent les mêmes droits que les dossiers sources. |
+| RG-V2-ORG-10 | FINANCE ne peut approuver une demande créée ou soumise par la même personne, y compris après changement de rôle. |
+| RG-V2-ORG-11 | FINANCE ne peut autoriser une hausse demandée par la même personne. |
+| RG-V2-ORG-12 | FINANCE ne peut valider une annulation que la même personne a demandée ou attestée. |
+| RG-V2-ORG-13 | FINANCE ne peut clôturer une commande que la même personne a confirmée ou réceptionnée. |
+| RG-V2-ORG-14 | FINANCE ne peut valider une facture dont la même personne a déposé la version examinée. |
+| RG-V2-ORG-15 | Une même personne FINANCE peut prendre plusieurs décisions financières successives si aucun acte incompatible ne lui est attribué. Les incompatibilités s'appliquent à l'identité historique, avec les mêmes règles pour tous les dossiers. Le MVP ne prévoit ni configuration de ces incompatibilités ni approbation multiniveau. |
 
+## Catégories d'achat
 
-Exemple : alloué 100 000 MAD, consommé 45 000 MAD, engagé 30 000 MAD, disponible 25 000 MAD. Une approbation de 20 000 MAD donne un engagé de 50 000 MAD et un disponible de 5 000 MAD. La réception de cette commande donne un engagé de 30 000 MAD, un consommé de 65 000 MAD et un disponible de 5 000 MAD, si son prix réel est identique à l'estimation.
-3. Demande d'achat
-   ID	Règle
-   RG-REQ-01	Une demande naît en DRAFT, avec une référence unique, son demandeur, son département, son objet et sa date.
-   RG-REQ-02	Seul le demandeur peut modifier son brouillon. La soumission exige un manager actif, un budget existant pour l'exercice, au moins une ligne, un produit actif par ligne, une quantité entière strictement positive et un prix unitaire estimé strictement positif conforme à RG-BUD-09.
-   RG-REQ-03	Le total estimé est calculé par le système : somme des quantités multipliées par les prix unitaires estimés. Il n'est pas fourni comme valeur de confiance par le client.
-   RG-REQ-04	Une demande soumise ne peut plus être modifiée directement. Seul le manager autorisé valide ou rejette une demande SUBMITTED.
-   RG-REQ-05	Seul Finance valide ou rejette une demande MANAGER_APPROVED. La validation réserve le budget dans la même opération. Le montant approuvé constitue le plafond immuable du dossier ; aucune hausse ultérieure n’est autorisée (RG-ORD-08).
-   RG-REQ-06	Tout rejet exige un motif non vide après suppression des espaces en début et fin. REJECTED et CANCELLED sont terminaux ; pour recommencer, créer une nouvelle demande.
-   RG-REQ-07	Le demandeur peut annuler ses demandes DRAFT, SUBMITTED ou MANAGER_APPROVED. Finance peut annuler une demande APPROVED tant qu'aucune commande confirmée n'existe ; si une commande brouillon existe, elle est également annulée dans la même transaction. Après confirmation, seul l'acheteur peut annuler la commande avant réception. Toute annulation hors DRAFT exige un motif non vide.
-   RG-REQ-08	Une demande clôturée est immuable. Les actions importantes conservent l'auteur, la date et le motif lorsque requis, selon RG-TRC-02.
-   RG-REQ-09	Toute action de transition répétée ou incompatible avec l'état actuel est refusée sans effet métier supplémentaire. Le contrat HTTP sera défini ultérieurement.
+| ID | Règle |
+| --- | --- |
+| RG-V2-CAT-01 | ADMIN crée, modifie et désactive les catégories d'achat. Chaque ligne de demande est rattachée à une catégorie. |
+| RG-V2-CAT-02 | La catégorie de chaque ligne doit être active lors d'une nouvelle soumission. Sa désactivation ultérieure ne modifie pas une ligne déjà soumise. |
 
+## Fournisseurs
 
-Transitions autorisées
-État initial	Action	État final	Acteur	Effet budgétaire
-DRAFT	Soumettre	SUBMITTED	Demandeur	Aucun ; budget de référence fixé
-SUBMITTED	Valider	MANAGER_APPROVED	Manager autorisé	Aucun
-SUBMITTED	Rejeter	REJECTED	Manager autorisé	Aucun
-MANAGER_APPROVED	Valider et réserver	APPROVED	Finance	Réservation du total estimé
-MANAGER_APPROVED	Rejeter	REJECTED	Finance	Aucun
-DRAFT / SUBMITTED / MANAGER_APPROVED	Annuler	CANCELLED	Demandeur	Aucun
-APPROVED	Annuler avant confirmation	CANCELLED	Finance	Libération ; commande DRAFT annulée si présente
-APPROVED	Confirmer la commande	ORDERED	Acheteur	Libération éventuelle de la différence
-ORDERED	Annuler la commande avant réception	CANCELLED	Acheteur	Libération
-ORDERED	Réception complète	CLOSED	Acheteur	Conversion en consommation
+| ID | Règle |
+| --- | --- |
+| RG-V2-FOU-01 | BUYER gère le référentiel des fournisseurs, réutilise une fiche existante et peut en créer une pour un nouvel établissement facturant. |
+| RG-V2-FOU-02 | Un établissement marocain est identifié par un ICE obligatoire, unique et composé de 15 chiffres. Pour un établissement étranger, la combinaison du pays et de l'identifiant professionnel équivalent est obligatoire et unique. |
+| RG-V2-FOU-03 | L'identifiant professionnel associé à l'établissement facturant reste stable après utilisation dans une commande. |
+| RG-V2-FOU-04 | Un fournisseur désactivé empêche la confirmation d'une nouvelle commande qui le référence. Les commandes déjà confirmées poursuivent leur cycle normalement. |
+| RG-V2-FOU-05 | Le MVP prévoit le contrôle du référentiel interne. Il ne comporte ni intégration avec une administration externe ni fusion automatique de fournisseurs. |
 
+## Budgets et exercices
 
-Toute transition non listée est interdite. CLOSED, REJECTED et CANCELLED sont terminaux. En cas d'échec, l'état et les montants restent inchangés.
-4. Commandes fournisseurs et réception
-   ID	Règle
-   RG-ORD-01	Seul un acheteur crée une commande pour une demande APPROVED. Une demande génère au maximum une commande, avec référence unique et un fournisseur actif. L'acheteur choisit un fournisseur capable de livrer toutes les lignes ; aucun référencement produit-fournisseur n'est modélisé.
-   RG-ORD-02	La commande reprend exactement les produits et quantités approuvés. L'acheteur peut modifier les prix unitaires réels et choisir un autre fournisseur actif tant que la commande est DRAFT. L'estimation initiale est conservée.
-   RG-ORD-03	La création ou modification d'une commande DRAFT ne change pas l'engagement. Le plafond et l’engagement initial restent inchangés jusqu’à confirmation ou annulation. La confirmation exige une demande APPROVED, une commande DRAFT non vide, des produits et un fournisseur actifs, des quantités conformes et des prix unitaires réels valides.
-   RG-ORD-04	À la confirmation, le total réel ne peut dépasser le plafond initial approuvé par Finance, même si le budget dispose d'un solde suffisant. Si le total réel est inférieur au plafond, la différence est libérée ; s'il est égal, aucun ajustement. Tout dépassement bloque la confirmation selon RG-ORD-08.
-   RG-ORD-05	La confirmation rend la commande et ses lignes immuables hors transitions métier, et fait passer la demande à ORDERED. Le total réel est calculé par le système.
-   RG-ORD-06	Seule une commande CONFIRMED peut être réceptionnée intégralement, une seule fois. La date de réception est enregistrée, l'état devient RECEIVED, la demande devient CLOSED et l'engagement devient CONSUMED. La désactivation ultérieure du fournisseur ou d'un produit ne bloque pas cette réception.
-   RG-ORD-07	Une commande CONFIRMED peut être annulée par l'acheteur avant réception avec motif ; l'annulation rend la demande et la commande CANCELLED et libère l'engagement. Une commande DRAFT est annulée par Finance avec sa demande. Une commande RECEIVED ne peut pas être annulée.
-   RG-ORD-08	Si le total réel d'une commande DRAFT dépasse le plafond financier initial, la confirmation est interdite, même si le budget disponible couvre la différence. Le brouillon peut conserver ce total pour permettre à l'acheteur de corriger les prix ou de choisir un autre fournisseur actif. Ni l'acheteur ni Finance ne peuvent augmenter le plafond de ce dossier. Si le dépassement ne peut pas être résolu, Finance annule la demande et son éventuelle commande DRAFT avec libération de l'engagement ; l'employé crée une nouvelle demande qui suit le circuit complet manager puis Finance. Le refus de confirmation ne change ni statut ni montant budgétaire.
-   RG-ORD-09	Une confirmation ou réception répétée est refusée sans effet supplémentaire. En cas de confirmation et annulation concurrentes, ou de réception et annulation concurrentes, seule une transition incompatible peut réussir. Toute opération doit revérifier l'état courant au moment de sa validation.
+| ID | Règle |
+| --- | --- |
+| RG-V2-BUD-01 | FINANCE crée et gère un seul budget par département et par exercice annuel. Aucune allocation n'est définie par catégorie. |
+| RG-V2-BUD-02 | Les montants alloués, engagés, consommés et disponibles sont non négatifs. Le disponible est égal à l'alloué moins l'engagé et le consommé. L'alloué est au moins égal à l'engagé plus le consommé. |
+| RG-V2-BUD-03 | Toute modification de l'allocation par FINANCE constitue une opération distincte, justifiée et auditée. Une baisse respecte l'invariant d'allocation. Une approbation ne modifie jamais automatiquement l'allocation. |
+| RG-V2-BUD-04 | MANAGER choisit un budget existant de son département pour l'exercice courant ou un exercice futur. Le système revérifie cette éligibilité à la soumission. L'année courante se lit selon la date de l'entreprise dans le fuseau `Africa/Casablanca`. |
+| RG-V2-BUD-05 | Après la soumission, le budget choisi reste celui du dossier et de toutes ses commandes, hausses, libérations et consommations, même après changement d'année. Le MVP ne prévoit aucun transfert ou report budgétaire automatique. |
+| RG-V2-BUD-06 | L'insuffisance du disponible bloque toute nouvelle réservation ou hausse. Elle ne bloque pas la consommation ni la libération d'un engagement existant et cohérent lorsque les autres conditions sont satisfaites. |
 
+## Demandes d'achat
 
-Transitions commande
-État initial	Action	État final	Acteur
-Aucune commande	Créer (demande APPROVED)	DRAFT	Acheteur
-DRAFT	Modifier prix / fournisseur	DRAFT	Acheteur
-DRAFT	Confirmer (total ≤ plafond)	CONFIRMED	Acheteur
-DRAFT	Annuler avec la demande	CANCELLED	Finance
-CONFIRMED	Réception complète	RECEIVED	Acheteur
-CONFIRMED	Annuler	CANCELLED	Acheteur
+| ID | Règle |
+| --- | --- |
+| RG-V2-DEM-01 | Le MANAGER actif crée une demande pour son département. Elle naît en brouillon avec une référence unique, un auteur, un département, un objet et une date. |
+| RG-V2-DEM-02 | Le MANAGER actif du département peut modifier et soumettre un brouillon, y compris après le remplacement de l'auteur. La soumission exige un besoin justifié, au moins une ligne valide et un budget éligible. |
+| RG-V2-DEM-03 | Une ligne libre de bien ou de service comporte une catégorie, une description, une quantité, une unité de mesure et un prix unitaire estimé TTC. |
+| RG-V2-DEM-04 | Le système calcule le total estimé à partir des lignes. La soumission directe à FINANCE ne réserve aucun fonds et reste possible si le budget éligible existe, même si son disponible est insuffisant. |
+| RG-V2-DEM-05 | Les données soumises sont figées. Une demande refusée ou annulée est terminale. Si le besoin persiste, il fait l'objet d'une nouvelle demande. |
 
+## Approbation financière et aide à la décision
 
-RECEIVED et CANCELLED sont terminaux. Une commande annulée n'est pas remplacée dans le même dossier.
-Exemple de plafond financier strict (option B)
-Finance approuve une estimation de 30 000 MAD. Le plafond et l'engagement initial valent 30 000 MAD.
-Total réel de la commande	Résultat à la confirmation	Effet budgétaire
-28 000 MAD	Autorisée si toutes les autres conditions sont satisfaites	Libération de 2 000 MAD ; engagement actif de 28 000 MAD.
-30 000 MAD	Autorisée si toutes les autres conditions sont satisfaites	Engagement inchangé.
-32 000 MAD	Bloquée, même si le budget disponible est suffisant	Aucun mouvement ; engagement de 30 000 MAD conservé.
+| ID | Règle |
+| --- | --- |
+| RG-V2-FIN-01 | Seul FINANCE décide sur une demande soumise. Toute approbation est explicite et humaine, indépendamment du montant. Les petits achats ne sont pas approuvés automatiquement. |
+| RG-V2-FIN-02 | L'approbation initiale fixe le plafond au total estimé de la demande et réserve exactement ce montant sur le budget du dossier. Le refus explicite exige un motif et ne réserve aucun fonds. |
+| RG-V2-FIN-03 | À la décision financière, le système relit la situation courante et recalcule transactionnellement les soldes nécessaires. Si seuls les soldes ont changé et que l'approbation reste admissible, elle peut aboutir et les résultats actualisés sont affichés. Si le contenu métier examiné a changé, FINANCE le consulte de nouveau et prend une nouvelle décision explicite. |
+| RG-V2-FIN-04 | Si les fonds manquent, le système bloque l'approbation, affiche le montant manquant et laisse la demande en attente et les montants inchangés. Ce blocage est distinct d'un refus explicite. |
+| RG-V2-FIN-05 | Avant approbation, FINANCE voit sur le budget de référence l'alloué, le consommé, l'engagé, le disponible, le montant total demandé, l'engagé prévisionnel et le disponible prévisionnel. Une comparaison graphique avant et après illustre les montants. |
+| RG-V2-FIN-06 | Les ratios affichent le montant demandé rapporté à l'alloué annuel puis au disponible. Pour chaque dénominateur nul, afficher « Non applicable ». Les pourcentages sont indicatifs et n'introduisent aucun seuil automatique d'approbation ou de refus. |
+| RG-V2-FIN-07 | Pour un impact à engager de montant X, l'engagé prévisionnel est l'engagé actuel plus X et le disponible prévisionnel est le disponible actuel moins X. Lorsque le disponible ne couvre pas X, la comparaison indique l'insuffisance et le manque, sans présenter un solde négatif comme une situation autorisée. |
+| RG-V2-FIN-08 | Les données affichées décrivent une situation prévisionnelle. Les consultations ne réservent rien et ne garantissent pas le disponible au moment de la décision. |
 
+## Autorisations financières supplémentaires
 
-La saisie d'un prix en DRAFT n'entraîne aucun mouvement budgétaire. L'acheteur peut corriger le total ou changer de fournisseur avant confirmation. Si cela ne suffit pas, Finance annule le dossier avec son éventuelle commande DRAFT et libère l'engagement ; l'employé crée une nouvelle demande soumise à toutes les validations normales. Aucune augmentation du plafond n'est autorisée sur le dossier initial. À la réception complète d'une commande confirmée, l'engagement réel devient consommé.
-5. Catalogue et traçabilité
-   ID	Règle
-   RG-CAT-01	Les produits et fournisseurs utilisés dans des dossiers historiques ne sont pas supprimés physiquement ; ils sont désactivables. Un produit inactif bloque la soumission et, comme un fournisseur inactif, la confirmation de commande. Après confirmation, la réception reste possible.
-   RG-CAT-02	Les références et prix historiques des demandes et commandes ne sont pas recalculés après une modification du catalogue.
-   RG-TRC-01	Les tableaux de bord respectent les mêmes droits d'accès que les dossiers sources.
-   RG-TRC-02	L'historique des actions importantes conserve l'action, l'identité de l'auteur, la date et l'heure, l'ancien et le nouveau statut si applicables, le motif lorsque requis et les montants avant/après pour les décisions budgétaires. Sont concernés au minimum : création et soumission de demande, validations, rejets, annulations, création et confirmation de commande, réception et ajustements d'allocation. L'historique métier des actions réussies est conservé avec leurs effets ; un refus financier explicite est également tracé. Le modèle technique sera décidé en conception.
+| ID | Règle |
+| --- | --- |
+| RG-V2-AUT-01 | Sur un dossier approuvé, BUYER peut demander une hausse du plafond avant la confirmation groupée. Une seule demande de hausse peut être en attente par dossier. |
+| RG-V2-AUT-02 | La demande identifie le plafond de référence, le nouveau plafond total strictement supérieur, un motif et un devis justificatif obligatoire. |
+| RG-V2-AUT-03 | L'autorisation porte sur le besoin, les quantités approuvées et le plafond total. Le devis justifie la hausse. Après autorisation, un changement de fournisseur ou d'offre n'exige pas de nouvelle autorisation si le besoin, les quantités et le plafond restent respectés. |
+| RG-V2-AUT-04 | FINANCE seul accepte ou refuse la hausse. L'acceptation exige une demande toujours en attente, un dossier admissible, un plafond de référence toujours courant, un engagement cohérent et un disponible suffisant pour la différence. Une base d'autorisation devenue caduque exige un nouvel examen, sans recalage automatique. |
+| RG-V2-AUT-05 | Une hausse acceptée augmente le plafond et engage uniquement la différence avec le plafond courant. Un refus motivé laisse le plafond et l'engagement antérieurs inchangés. |
+| RG-V2-AUT-06 | BUYER peut retirer sa demande de hausse en attente avant décision. Le retrait laisse les montants inchangés. Les demandes, décisions, retraits et devis restent historisés. |
+| RG-V2-AUT-07 | La projection de hausse indique le plafond courant, l'engagement du dossier, le nouveau plafond demandé, la différence à engager, l'impact de cette différence sur le disponible et le disponible prévisionnel. La comparaison avant et après utilise uniquement la différence, puisque l'engagé courant inclut déjà l'engagement du dossier. |
+| RG-V2-AUT-08 | Une hausse en attente bloque la confirmation groupée jusqu'à décision ou retrait. Une fois le groupe confirmé, aucune nouvelle hausse n'est possible. |
 
+## Commandes multifournisseurs et confirmation groupée
 
-6. Scénarios prioritaires pour validation
-   Scénario	Règles	Attendu
-   Demande de 25 000 MAD pour un disponible de 25 000 MAD	RG-BUD-04	Approbation réussie, disponible zéro.
-   Demande de 25 000,01 MAD pour un disponible de 25 000 MAD	RG-BUD-04	Refus sans changement.
-   Deux approbations concurrentes de 20 000 MAD pour un disponible de 30 000 MAD	RG-BUD-08	Une seule réussit ; disponible final 10 000 MAD.
-   DRAFT vide, quantité nulle/négative, produit inactif ou prix nul/négatif à la soumission	RG-REQ-02	Refus de soumission.
-   Prix 10,001 MAD / 10,010 MAD	RG-BUD-09	Premier refusé ; second accepté comme 10,01 MAD.
-   Engagement 12 000 MAD, commande réelle 10 000 MAD	RG-ORD-04	Libération de 2 000 MAD à confirmation.
-   Plafond 12 000 MAD, commande réelle 12 000,01 MAD, solde suffisant	RG-ORD-04	Confirmation bloquée même si le solde disponible couvre la différence ; plafond et engagement inchangés.
-   Plafond 12 000 MAD, commande réelle 15 000 MAD, disponible 2 000 MAD	RG-ORD-08	Confirmation refusée ; commande DRAFT, plafond et engagement inchangés.
-   Même hausse avec disponible 3 000 MAD ou davantage	RG-ORD-08	Confirmation toujours refusée ; aucune augmentation de plafond possible, même par Finance.
-   Brouillon au-dessus du plafond, puis prix corrigé au plafond exact	RG-ORD-03, RG-ORD-04, RG-ORD-08	Confirmation autorisée si les autres conditions sont satisfaites ; aucun ajustement budgétaire.
-   Prix supérieur au plafond sans alternative fournisseur ; annulation Finance puis nouvelle demande	RG-ORD-08, RG-REQ-07, RG-BUD-06	Ancien dossier et brouillon annulés, engagement libéré une fois ; nouvelle demande DRAFT distincte, sans réservation avant sa propre validation financière.
-   Annulation avant approbation financière	RG-BUD-06	Aucun mouvement budgétaire.
-   Annulation Finance avec commande DRAFT	RG-REQ-07	Demande et commande annulées ensemble ; engagement libéré une fois.
-   Annulation et confirmation concurrentes / annulation et réception concurrentes	RG-BUD-08, RG-ORD-09	Une transition incompatible réussit ; aucun effet partiel.
-   Double validation / double réception	RG-REQ-09, RG-ORD-09	Deuxième action refusée, aucun mouvement supplémentaire.
-   Réception complète	RG-BUD-07	Engagé diminue, consommé augmente du même montant ; disponible inchangé.
-   Manager d'un autre département / employé accédant au dossier d'un collègue par ID	RG-ORG-03, RG-ORG-05	Refus d'accès, aucune donnée non autorisée ni modification.
-   Département sans manager actif ou sans budget de l'exercice	RG-ORG-06, RG-BUD-10	Soumission refusée.
-   Demande soumise en décembre 2026 et reçue en janvier 2027	RG-BUD-10	Consommation imputée au budget 2026.
-   Rejet ou annulation hors brouillon avec motif composé uniquement d'espaces	RG-REQ-06, RG-REQ-07	Refus.
-   Produit / fournisseur désactivé avant confirmation, puis cas après confirmation	RG-CAT-01	Confirmation bloquée dans le premier cas ; réception possible dans le second.
-   Remplacement du manager / désactivation de compte	RG-ORG-01, RG-ORG-06	Historique intact ; nouveau manager actif traite les dossiers en attente ; compte inactif sans accès.
-   Tableau de bord d'un rôle à accès restreint	RG-TRC-01	Aucun total ni dossier hors périmètre autorisé.
+| ID | Règle |
+| --- | --- |
+| RG-V2-CMD-01 | Sur une demande approuvée, BUYER recherche des offres et prépare une ou plusieurs commandes en brouillon. Chaque commande possède une référence unique, un seul fournisseur et ses propres lignes et montants. Les lignes d'un même fournisseur sont de préférence regroupées. |
+| RG-V2-CMD-02 | Chaque ligne de demande est affectée entièrement à une seule commande, avec son besoin, son unité et sa quantité approuvés. Le fractionnement entre commandes est exclu. Si la répartition exige de fractionner une ligne déjà approuvée, FINANCE annule le dossier avant confirmation groupée et MANAGER soumet une demande reformulée. |
+| RG-V2-CMD-03 | En brouillon, BUYER peut modifier le choix du fournisseur et les prix unitaires réels dans le respect du besoin approuvé. Des prix réels peuvent manquer tant que la commande est en brouillon. La préparation des commandes ne modifie pas l'engagement. Avant la confirmation groupée, BUYER peut supprimer uniquement un brouillon sans ligne, sans effet budgétaire. Le brouillon retiré ne participe plus au groupe et sa trace reste consultable dans le dossier. |
+| RG-V2-CMD-04 | BUYER confirme ensemble toutes les commandes du dossier. La confirmation exige une demande approuvée, un groupe non vide de commandes en brouillon, des commandes non vides et la couverture exacte de chaque ligne approuvée. Une ligne absente, dupliquée, ajoutée ou modifiée bloque le groupe. |
+| RG-V2-CMD-05 | La confirmation exige des fournisseurs actifs et des prix et montants valides sur toutes les lignes. Elle exige aussi un engagement actif cohérent avec le plafond courant et aucune hausse en attente. |
+| RG-V2-CMD-06 | Le système recalcule le total cumulé des commandes. Le groupe ne peut être confirmé au-delà du plafond, même si le budget dispose de fonds. Si BUYER maintient un total au-dessus du plafond, il doit obtenir une autorisation supplémentaire avant de confirmer. |
+| RG-V2-CMD-07 | La confirmation du groupe, la fixation de ses montants et l'ajustement de l'engagement sont atomiques. Si une condition échoue, toutes les commandes restent en brouillon et les montants métier restent inchangés. |
+| RG-V2-CMD-08 | Après confirmation groupée, aucune commande n'est ajoutée ou remplacée. Les données et conditions confirmées sont immuables. Chaque commande poursuit indépendamment sa réception, sa facturation, son contrôle financier ou son annulation. |
+| RG-V2-CMD-09 | La confirmation est interne. Elle ne constitue ni un envoi automatique du bon de commande ni une preuve de transmission au fournisseur. BUYER consigne la transmission réelle au fournisseur, avec sa date et l’identité de l’acteur qui l’enregistre. |
+| RG-V2-CMD-10 | Le dossier conserve distinctement le total estimé, le plafond autorisé et le total des commandes effectivement confirmées. |
 
+## Engagement, consommation et libération
 
-7. Décisions et précisions à confirmer avant implémentation
-   Arbitrages intégrés dans la V1.1
-- Option B sélectionnée : plafond financier strict, fixé à l'approbation initiale et non révisable. Elle remplace l'option C de la V1.0 et la proposition V0.1 d'autonomie de l'acheteur. Une hausse nécessitant une validation financière supplémentaire sur le même dossier est hors périmètre du MVP.
-- Annulations par état et rôle selon RG-REQ-07 ; rattachement permanent à l'exercice de soumission ; réception complète comme événement de consommation.
-- MAD TTC, prix strictement positifs, deux décimales significatives maximum, conservation de l'historique et refus des transitions répétées.
-- Un seul fournisseur et une seule commande par demande ; aucune gestion de factures ni de réceptions partielles.
-  Précisions de conception proposées (à confirmer avec le porteur du projet)
-- Droits de consultation du catalogue et données budgétaires minimales par rôle (section 1), accès historique en cas de remplacement ou changement d'affectation ; règles fines des tableaux de bord à décliner en User Stories.
-- Choix de la date de référence de l'entreprise (fuseau métier à confirmer, proposition Africa/Casablanca) et contrat HTTP des refus ; conception technique de la traçabilité et stratégie de concurrence à définir en architecture.
-  Les agents doivent signaler toute contradiction ou règle manquante au porteur du projet, sans inventer de règle ni modifier le périmètre de leur propre initiative. Les règles V1.1 remplacent les versions V1.0 et V0.1 ; aucune implémentation ne doit démarrer sur une précision encore non confirmée.
+| ID | Règle |
+| --- | --- |
+| RG-V2-ENG-01 | Avant confirmation groupée, l'engagement est global pour le dossier. Après l'approbation initiale et après chaque hausse acceptée, l'engagement global est égal au plafond courant. |
+| RG-V2-ENG-02 | À la confirmation groupée, l'engagement est ramené au total confirmé. L'excédent est libéré immédiatement. À égalité, aucun montant supplémentaire n'est engagé ou libéré. |
+| RG-V2-ENG-03 | Après confirmation, chaque commande porte une part engagée identifiable égale à son montant TTC confirmé. L'engagement restant du dossier correspond à la somme des parts encore actives sur le budget de référence. |
+| RG-V2-ENG-04 | La réception, l'enregistrement d'une facture et l'ouverture d'un litige n'ont aucun effet de consommation ou de libération sur l'engagement. |
+| RG-V2-ENG-05 | À la clôture financière d'une commande, la part active de cette commande est transférée de l'engagé au consommé une seule fois et à montant égal. Le disponible reste inchangé. |
+| RG-V2-ENG-06 | Une annulation admissible après confirmation libère uniquement la part active de la commande concernée, une seule fois. Le disponible augmente de ce montant, sans modifier le consommé ni les parts des autres commandes. |
+
+## Annulations
+
+| ID | Règle |
+| --- | --- |
+| RG-V2-ANN-01 | Le MANAGER actif peut annuler un dossier en brouillon ou soumis avant approbation. Après approbation et avant confirmation groupée, seul FINANCE peut annuler le dossier. Toute annulation d'un dossier hors brouillon exige un motif non vide. |
+| RG-V2-ANN-02 | Avant confirmation groupée, l'annulation du dossier met également fin à tous ses brouillons de commande et à sa demande de hausse éventuellement en attente. Ces effets et la libération intégrale de l'engagement actif, s'il existe, sont indissociables. Sans engagement, l'annulation n'a aucun effet budgétaire. |
+| RG-V2-ANN-03 | Après confirmation groupée, le MANAGER actif du département demande l'annulation d'une commande précise avec un motif. Il peut retirer la demande tant que FINANCE n'a pas pris sa décision finale. |
+| RG-V2-ANN-04 | Si le bon de commande n'a jamais été transmis, BUYER produit une attestation datée et motivée confirmant l'absence de transmission et d'obligation financière. |
+| RG-V2-ANN-05 | Si la commande a été transmise, BUYER contacte le fournisseur et conserve une confirmation écrite et datée. Elle identifie le fournisseur et la commande et atteste son annulation effective sans obligation financière résiduelle. Un courriel ou un document justificatif peut servir de preuve. |
+| RG-V2-ANN-06 | Une livraison ou une facture réellement reçue peut être enregistrée pendant l'examen d'une demande d'annulation. La clôture financière reste bloquée tant que la demande d'annulation est en attente. |
+| RG-V2-ANN-07 | Une commande clôturée ou déjà réceptionnée conformément n'est pas éligible à l'annulation simple. Si une réception conforme intervient pendant l'examen, la demande ne peut plus être acceptée. Son retrait ou son refus lève le blocage lié à l'attente. |
+| RG-V2-ANN-08 | FINANCE contrôle les preuves et l'état courant avant d'accepter ou de refuser l'annulation. Une livraison, une facture, des frais ou une obligation financière non résolus empêchent la libération de l'engagement. L'absence de réponse du fournisseur ou de facture ne suffit pas comme preuve. |
+| RG-V2-ANN-09 | Une acceptation admissible annule la commande et libère atomiquement sa seule part active. Un refus motivé ou un retrait ne libère rien. Une commande annulée ne peut ni être réactivée ni être remplacée dans ce dossier. |
+
+## Réception, non-conformités et litiges
+
+| ID | Règle |
+| --- | --- |
+| RG-V2-REC-01 | Le MANAGER actif du département demandeur confirme, pour chaque commande confirmée, la réception complète et conforme. Pour une prestation, la confirmation atteste son acceptation. La réception est datée et ne peut être confirmée qu'une fois. |
+| RG-V2-REC-02 | MANAGER signale une livraison incomplète ou non conforme avec un motif non vide. Une photo peut être jointe. Le signalement ne constitue pas une réception partielle validée. |
+| RG-V2-REC-03 | BUYER suit la résolution auprès du fournisseur et peut ajouter des notes datées et attribuées. Le problème, son ancienneté et la personne chargée du suivi restent visibles selon les droits. |
+| RG-V2-REC-04 | Lors de la réception complète et conforme, le MANAGER actif confirme la résolution des non-conformités concernées. La réception et les résolutions sont enregistrées ensemble, avec une trace par incident. Un incident encore ouvert empêche la réception conforme et la clôture financière. |
+| RG-V2-REC-05 | Les litiges complexes impliquant pénalités, avoirs, remboursements ou règlement juridique sont traités hors MVP. Le dossier reste dans son état réel et son engagement reste actif en l'absence d'une issue métier admissible, sans expiration ni libération automatique. |
+
+## Factures, corrections et doublons
+
+| ID | Règle |
+| --- | --- |
+| RG-V2-FAC-01 | Pour une commande confirmée, non clôturée et non annulée, BUYER enregistre la facture avec le fournisseur facturant, le numéro original, la date, le montant TTC et le justificatif obligatoire. L'enregistrement reste possible pendant l'examen d'une demande d'annulation. La facture et la réception peuvent être enregistrées dans les deux ordres. |
+| RG-V2-FAC-02 | Une commande possède au plus une facture courante et une seule facture finale valide. Une facture couvre une seule commande. Les factures consolidées, partielles, les acomptes et les avoirs restent hors MVP. |
+| RG-V2-FAC-03 | BUYER peut corriger la version courante tant que la commande n'est ni clôturée ni annulée. Le numéro peut rester identique ou changer selon la correction réelle. |
+| RG-V2-FAC-04 | Chaque version conserve les informations saisies, le justificatif original, l'auteur, la date et les décisions et motifs de refus associés. Une correction ne remplace pas ces preuves dans l'historique. |
+| RG-V2-FAC-05 | La clé de doublon combine l'établissement facturant et le numéro comparé sans espaces extérieurs ni distinction de casse. Les zéros initiaux, espaces internes et signes de ponctuation sont significatifs. Le numéro original est conservé. |
+| RG-V2-FAC-06 | L'enregistrement effectif d'une facture techniquement valide réserve sa clé pour la commande. Une version techniquement valide présente les champs requis, un numéro non vide après suppression des espaces extérieurs et un justificatif au format accepté. Une saisie qui n'est pas enregistrée ne réserve pas la clé. La réservation subsiste après refus FINANCE, correction ou annulation. |
+| RG-V2-FAC-07 | La même clé peut être réutilisée pour une correction dans la commande à laquelle elle est réservée. Toute association à une autre commande est interdite, y compris en cas de dépôts concurrents. |
+
+## Contrôle financier final et clôture globale
+
+| ID | Règle |
+| --- | --- |
+| RG-V2-CLO-01 | FINANCE contrôle chaque commande individuellement. Elle doit être confirmée, avec une réception complète et conforme, aucune non-conformité ouverte et aucune demande d'annulation en attente. |
+| RG-V2-CLO-02 | FINANCE vérifie manuellement le justificatif de la facture courante. La clôture exige le même fournisseur pour la commande et la facture, l'égalité exacte des montants TTC, l'absence de doublon et une part engagée active égale au montant confirmé. |
+| RG-V2-CLO-03 | FINANCE valide explicitement la version qu'elle a effectivement examinée. Une nouvelle version déposée entre examen et décision bloque la clôture jusqu'à nouvel examen. |
+| RG-V2-CLO-04 | La validation clôture la commande et consomme sa part engagée dans une seule opération non répétable. Un refus FINANCE exige un motif. Un refus ou une non-conformité laisse l'engagement actif et permet de corriger le dossier avant nouvelle décision. |
+| RG-V2-CLO-05 | La clôture atteste une dépense validée et imputée au budget. Le paiement au fournisseur et les écritures comptables sont hors périmètre. |
+| RG-V2-CLO-06 | Après confirmation groupée, la demande reste ouverte tant qu'au moins une commande n'est ni clôturée ni annulée. Lorsque toutes sont terminales, la demande est annulée si toutes sont annulées, sinon clôturée. La détermination de cet état tient compte des transitions concurrentes. |
+| RG-V2-CLO-07 | Une demande clôturée ou annulée et une commande clôturée ou annulée sont terminales. Leur historique reste consultable dans le périmètre autorisé. |
+
+## Quantités, unités et calculs monétaires
+
+| ID | Règle |
+| --- | --- |
+| RG-V2-MON-01 | Une quantité est strictement positive, avec au plus trois décimales significatives et un maximum de 999 999 999,999. L'unité de mesure est libre et obligatoire. Aucune conversion automatique n'est prévue. |
+| RG-V2-MON-02 | Les prix unitaires estimés et réels sont TTC, en MAD, strictement positifs et limités à deux décimales significatives. Les zéros décimaux non significatifs ne changent pas la valeur. Les prix trop précis sont refusés sans arrondi de la saisie. |
+| RG-V2-MON-03 | Le système utilise le calcul décimal exact avec `BigDecimal`, sans `float` ni `double`. Chaque total de ligne est le produit de la quantité et du prix unitaire, arrondi une seule fois à deux décimales avec `RoundingMode.HALF_UP`. Un total de ligne arrondi à zéro est refusé. |
+| RG-V2-MON-04 | Le total d'un document est la somme des totaux de ligne déjà arrondis. L'estimation et les commandes appliquent la même convention. Le contrôle du plafond, du disponible et de la facture compare les montants exacts selon ces règles. L'arrondi d'un pourcentage affiché n'intervient pas dans la décision. |
+| RG-V2-MON-05 | Les montants sont bornés à 999 999 999 999,99 MAD. Le système contrôle les saisies, les résultats des calculs et les sommes et refuse un dépassement de borne. Les limites numériques ne définissent aucun seuil d'approbation. |
+
+## Justificatifs et bons de commande PDF
+
+| ID | Règle |
+| --- | --- |
+| RG-V2-DOC-01 | Les justificatifs acceptés sont PDF, JPG et PNG. Le contrôle du contenu est manuel, sans OCR. Le devis est obligatoire pour une demande de hausse, la facture pour la clôture. Le bon de livraison et la photo associée à un signalement sont facultatifs. |
+| RG-V2-DOC-02 | Une fois la commande confirmée, le système génère un bon de commande PDF à partir des informations immuables de la confirmation. Il restitue les informations historiques de l'entreprise et du fournisseur, les références, les lignes, les unités, les quantités et les prix. |
+| RG-V2-DOC-03 | La génération PDF est indépendante de la transaction financière. Un échec n'annule pas la confirmation. Le téléchargement ou la régénération peut être relancé sans modifier le dossier ni répéter un mouvement budgétaire. |
+
+## Historisation et audit
+
+| ID | Règle |
+| --- | --- |
+| RG-V2-TRC-01 | Conserver un instantané des informations utiles pour relire le besoin soumis et reproduire les documents confirmés. Les données de catégorie et de ligne à la soumission et les données du bon de commande à la confirmation restent compréhensibles après modification d'un référentiel. |
+| RG-V2-TRC-02 | Une catégorie ou une fiche fournisseur utilisée historiquement ne peut pas être supprimée physiquement. Une modification ou désactivation ne change ni les pièces ni les informations historiques. |
+| RG-V2-TRC-03 | L'audit d'une action sensible conserve l'action, l'identité de son auteur, la date et l'heure, les états avant et après si applicables, le motif lorsqu'il est requis et les montants avant et après pour les décisions budgétaires. |
+| RG-V2-TRC-04 | L'historique couvre notamment la création et la soumission, les décisions FINANCE, les ajustements d'allocation, les hausses, les confirmations, le retrait des brouillons de commande vides, la transmission réelle au fournisseur, les demandes et décisions d'annulation avec leurs preuves, les réceptions, les incidents, leur suivi et la confirmation de leur résolution, les versions de facture et les clôtures. Les actions réussies et leurs traces métier sont conservées avec leurs effets. |
+| RG-V2-TRC-05 | Les refus financiers explicites et les blocages pour budget insuffisant ou plafond dépassé sont tracés. Un blocage pour insuffisance ou dépassement ne change ni l'état ni les montants métier. |
+
+## Concurrence et invariants
+
+| ID | Règle |
+| --- | --- |
+| RG-V2-INV-01 | Une opération financière revérifie l'autorisation de la personne et l'état courant au moment de sa décision. Elle applique atomiquement les transitions et mouvements admissibles sur le dossier, les commandes et le budget concerné. |
+| RG-V2-INV-02 | Les décisions et ajustements concurrents d'un même budget ne peuvent pas rendre le disponible négatif. Répéter une action déjà appliquée ou tenter une transition incompatible ne produit aucun effet supplémentaire. |
+| RG-V2-INV-03 | Une modification du groupe, une hausse, une annulation du dossier et une confirmation groupée concurrentes sont appréciées sur l'état courant. Aucune confirmation partielle, hausse postérieure à la confirmation ou libération sur une base obsolète ne peut être appliquée. |
+| RG-V2-INV-04 | Une annulation, une réception, une correction de facture et une clôture financière concurrentes sur une commande respectent leurs conditions à l'instant de la décision. Une part engagée ne peut pas être à la fois consommée et libérée. Une validation ne peut pas utiliser une version de facture remplacée. |
+| RG-V2-INV-05 | Deux dépôts concurrents de la même clé de facture sur des commandes distinctes ne peuvent pas réserver cette clé deux fois. Deux opérations finales sur des commandes différentes du même dossier préservent leurs effets individuels et déterminent l'état global sur l'ensemble des commandes. |
+
+## Exemples de vérification
+
+### Projection avant approbation et hausse
+
+Pour un budget alloué de 200 000 MAD, consommé à hauteur de 120 000 MAD et engagé à hauteur de 30 000 MAD, le disponible est de 50 000 MAD. Une demande de 23 000 MAD représente 11,5 % de l'alloué et 46 % du disponible. Après approbation, la projection donne 53 000 MAD engagés et 27 000 MAD disponibles. À partir de cette situation, une hausse du plafond de 23 000 à 30 000 MAD engage seulement 7 000 MAD, soit environ 25,93 % du disponible. Le nouvel engagé prévisionnel est de 60 000 MAD et le disponible de 20 000 MAD. Ces projections sont revérifiées lors de chaque décision.
+
+### Confirmation groupée, clôture et annulation
+
+Sur un budget de 100 000 MAD sans autre dépense, un dossier est approuvé pour 65 000 MAD. Ses commandes sont confirmées à 48 000, 4 500 et 9 000 MAD. La confirmation libère 3 500 MAD.
+
+| Étape | Engagé (MAD) | Consommé (MAD) | Disponible (MAD) |
+| --- | ---: | ---: | ---: |
+| Approbation initiale | 65 000 | 0 | 35 000 |
+| Confirmation groupée | 61 500 | 0 | 38 500 |
+| Clôture de la commande à 48 000 MAD | 13 500 | 48 000 | 38 500 |
+| Annulation admissible de la commande à 4 500 MAD | 9 000 | 48 000 | 43 000 |
+| Clôture de la commande à 9 000 MAD | 0 | 57 000 | 43 000 |
+
+Dans ce scénario mixte, le dossier est clôturé. Si les trois commandes sont clôturées, le consommé est de 61 500 MAD. Si les trois sont valablement annulées sans consommation, le disponible revient à 100 000 MAD et le dossier est annulé.
+
+### Précision du total
+
+Deux lignes de 0,500 unité à 0,01 MAD donnent chacune 0,005 MAD avant arrondi, puis 0,01 MAD par ligne et 0,02 MAD pour le document. Une ligne de 0,001 unité à 0,01 MAD aboutit à 0,00 MAD après arrondi et est refusée.

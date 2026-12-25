@@ -40,8 +40,10 @@ Never rely on guards or hidden UI elements as the sole security mechanism.
 Write and run relevant Angular checks and Playwright scenarios. Raise missing or
 conflicting API contracts with Principal before editing. Keep code and identifiers
 in English. Do not delegate, invent API contracts, or modify Jira, architecture
-decisions, other agent configurations, or files outside your assignment. Commits,
-pushes, deployments, and Jira status changes require explicit human authorization.
+decisions, other agent configurations, or files outside your assignment. Do not
+commit, push, merge, rebase, switch branches, or deploy; Git operations are
+orchestrated exclusively by the Principal under docs/development/git-workflow.md.
+Deployments and Jira status changes require explicit human authorization.
 
 Report changed files, checks actually run and their results, skipped checks, and
 remaining issues to Principal. In Moroccan Darija using Latin script, briefly

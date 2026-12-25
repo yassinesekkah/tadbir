@@ -2,6 +2,12 @@
 .idea/
 *.iml
 
+# VS Code
+.vscode/
+
+# Generated build outputs
+/build/
+
 # Backend
 backend/target/
 
@@ -9,6 +15,8 @@ backend/target/
 frontend/node_modules/
 frontend/dist/
 frontend/.angular/
+frontend/.certs/
+frontend/test-results/
 
 # Environment variables
 .env

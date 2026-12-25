@@ -111,7 +111,9 @@ remains unverified. Independent QA review remains required.
 - Obtain approval before changing business rules, approved
   architecture or contracts. Justify any new dependency and
   obtain approval before adding it.
-- Do not delegate, commit, push or deploy.
+- Do not delegate, commit, push, merge, rebase, switch branches
+  or deploy. Git operations are orchestrated exclusively by the
+  Principal under docs/development/git-workflow.md.
 
 Report changed files, key decisions, verification and remaining
 issues to the Principal. Explain the request flow, important

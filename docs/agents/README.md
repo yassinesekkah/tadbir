@@ -32,6 +32,16 @@ read its role document and AGENTS.md before acting.
   The local Antigravity permission preset and sandbox control actual filesystem
   access. The Principal applies the same one-level delegation and four-thread
   ceiling in Antigravity.
+- **Git governance.** Both platforms follow the mandatory
+  [Git Workflow](../development/git-workflow.md). Only the Principal executes
+  Git operations that modify branches or history (`feature/*`, `fix/*`,
+  `chore/*`, Conventional Commits, `--no-ff` integration into `develop`,
+  pushes). Specialists never commit, push, merge, rebase or switch branches.
+  Final human validation of a QA-`PASS` task automatically authorizes the
+  Principal to execute that task's Git closure sequence. In Antigravity, the
+  Principal supplies `git status`, `git diff` and test outputs to QA before
+  integration. Never run Codex and Antigravity concurrently in write mode on
+  the same working tree.
 - **Evidence and integrations.** Antigravity specialists declare explicit tool
   lists and no MCP servers. Verify effective tool exposure in the installed
   client. QA asks the Principal to arrange execution when independent review

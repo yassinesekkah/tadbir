@@ -17,7 +17,7 @@ PostgreSQL. The frontend uses Angular and PrimeNG.
 | `.codex/agents/` and `.agents/agents/` | Codex and Antigravity agent definitions |
 | `.agents/skills/` | Technical methods and review criteria |
 | `docs/architecture/` | Approved architecture, security and API contracts |
-| `docs/development/` | Coding Standards, Testing Strategy and Definition of Done |
+| `docs/development/` | Coding Standards, Testing Strategy, Definition of Done and Git Workflow |
 | `docs/business-rules.md`, `docs/user-stories.md` and `docs/uml/` | Validated business requirements, acceptance criteria and models |
 | `docs/design/` | Visual and interaction references |
 | Jira | Backlog, dependencies and progress |
@@ -25,8 +25,9 @@ PostgreSQL. The frontend uses Angular and PrimeNG.
 Read context in proportion to the task. Before implementation, read the
 applicable [Coding Standards](docs/development/coding-standards.md) and approved
 architecture. Before implementation or QA review, read the relevant sections
-of the [Testing Strategy](docs/development/testing-strategy.md) and
-[Definition of Done](docs/development/definition-of-done.md). Consult the Skills
+of the [Testing Strategy](docs/development/testing-strategy.md),
+[Definition of Done](docs/development/definition-of-done.md) and
+[Git Workflow](docs/development/git-workflow.md). Consult the Skills
 and source documents that govern the affected behavior and interfaces.
 
 Use current validated business sources for features, roles, workflows and
@@ -78,7 +79,9 @@ proposed deviations through the Principal before implementing affected work.
 ## Orchestration and approvals
 
 - **Principal** coordinates work, assigns files, owns shared changes, checks
-  integration and follows up on findings.
+  integration, follows up on findings and is the sole agent authorized to
+  orchestrate Git operations that modify branches or history under the
+  [Git Workflow](docs/development/git-workflow.md).
 - **Architect** provides read-only design advice when an architectural question
   warrants it.
 - **UI/UX Designer** proposes designs from validated requirements and produces
@@ -118,8 +121,21 @@ Architect and QA are read-only. The UI/UX Designer may write only assigned
 design artifacts under `docs/design/` after Principal authorization within
 owner-approved scope. Backend and Frontend follow their assigned scope.
 The Principal handles shared work
-within the approved scope. Commits, pushes, deployments and Jira changes
-require explicit human authorization and an eligible actor.
+within the approved scope.
+
+Git operations follow [docs/development/git-workflow.md](docs/development/git-workflow.md).
+Only the Principal may execute Git operations that modify branches or history
+(branch creation or switching, commits, pushes and merges). Specialists never
+commit, push, merge, rebase or switch branches. Each task runs on a dedicated
+branch created from up-to-date `develop`, with no direct development on `main`
+or `develop` and no direct push to `main`. Once QA issues `PASS` and the
+project owner gives explicit final validation for a task, that final validation
+automatically authorizes the Principal to execute the planned Git closure
+sequence for that task (Conventional Commit, push, `--no-ff` integration into
+`develop` or Pull Request if enforced by GitHub, post-integration checks and
+push of `develop`) without extra per-command confirmation. Deployments, Jira
+changes, conflicts, unexpected divergence and any Git action outside that
+closure sequence still require explicit human authorization.
 
 Agent scope and approval rules are behavioral restrictions on both platforms.
 Filesystem, sandbox and tool permissions are technical controls. Technical permission

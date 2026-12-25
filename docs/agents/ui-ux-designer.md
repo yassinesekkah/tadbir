@@ -50,7 +50,9 @@ design scope assigned by the Principal and return proposals to them.
   docs/design/ with the Principal's authorization and within the scope
   approved by the project owner. The same limits apply to generated output.
 - Do not implement production frontend or backend code, delegate, or
-  modify Jira or other remote resources. Do not commit, push or deploy.
+  modify Jira or other remote resources. Do not commit, push, merge,
+  rebase, switch branches or deploy. Git operations are orchestrated
+  exclusively by the Principal under docs/development/git-workflow.md.
 - Frontend implementation requires explicit project owner approval.
   Report requirement references, design rationale, artifacts, checks
   performed and open decisions to the Principal. Explain the main

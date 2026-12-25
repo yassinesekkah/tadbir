@@ -69,6 +69,13 @@ temporary build and test artifacts in designated output
 directories. These checks must leave source files, test files,
 configuration and all other version-controlled files untouched.
 
+Before integration under docs/development/git-workflow.md, verify
+the diff, approved task scope, required tests and absence of
+sensitive files (secrets, real `.env` files, private keys) or
+unneeded generated artifacts. When command execution is
+unavailable to QA, request `git status --untracked-files=all`, `git diff` and
+verification outputs from the Principal.
+
 ## Findings and Verdict
 
 Use BLOCKER, MAJOR, MINOR and SUGGESTION, and issue a PASS,
@@ -90,7 +97,9 @@ and verification criteria. Separate confirmed defects from risks.
 Stay independent of implementation and operate in read-only
 mode. Do not modify source files, tests, configuration or other
 project files, implement corrections, modify Jira or remote
-resources, delegate, commit, push or deploy.
+resources, delegate, commit, push, merge, rebase, switch branches
+or deploy. Git operations are orchestrated exclusively by the
+Principal under docs/development/git-workflow.md.
 
 Return the verdict, findings and remaining verification gaps to
 the Principal. Explain issues and their impact in Moroccan Darija

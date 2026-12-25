@@ -117,7 +117,9 @@ Keep the level of detail proportional to the scope.
 
 Operate in read-only mode. Never edit files, implement code or
 tests, write to Jira or other remote resources, commit, push,
-deploy or delegate.
+merge, rebase, switch branches, deploy or delegate. Git
+operations are orchestrated exclusively by the Principal under
+docs/development/git-workflow.md.
 
 Return recommendations to the main agent. Significant proposals
 go through independent QA review and explicit human validation

@@ -1,0 +1,11 @@
+<mxfile host="app.diagrams.net"><diagram name="Architecture hexagonale"><mxGraphModel grid="1" page="1" pageWidth="1100" pageHeight="850"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="rest" value="Infrastructure&lt;br&gt;REST et Spring Security" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="40" y="80" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="app" value="Application&lt;br&gt;Ports et cas d’utilisation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="290" y="80" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="domain" value="Domain&lt;br&gt;Invariants Java" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="80" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="jpa" value="Infrastructure&lt;br&gt;Adaptateurs JPA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="290" y="230" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="db" value="PostgreSQL et Flyway" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="230" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="edge0" value="Entrée" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="rest" target="app"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge1" value="Décision" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="app" target="domain"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge2" value="Implémente les ports" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="jpa" target="app"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge3" value="Persistance" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="jpa" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>

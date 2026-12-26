@@ -1,0 +1,19 @@
+.home {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 1rem;
+}
+
+.panel {
+  width: min(100%, 32rem);
+  padding: clamp(1rem, 5vw, 2rem);
+  background: #fff;
+  border: 1px solid #dce4ec;
+  border-radius: 0.75rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.625rem, 5vw, 2.125rem);
+}

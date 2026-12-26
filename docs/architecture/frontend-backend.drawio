@@ -1,0 +1,9 @@
+<mxfile host="app.diagrams.net"><diagram name="Déploiement cible"><mxGraphModel grid="1" page="1" pageWidth="1100" pageHeight="850"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="ui" value="Angular, PrimeNG et SCSS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="40" y="80" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="proxy" value="Origine HTTPS&lt;br&gt;SPA et /api" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="290" y="80" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="api" value="Monolithe Spring Boot&lt;br&gt;JWT et REST" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="80" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="pg" value="PostgreSQL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="540" y="230" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="edge0" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="ui" target="proxy"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge1" value="Routage API" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="proxy" target="api"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge2" value="Transactions" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="api" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>

@@ -1,0 +1,21 @@
+<mxfile host="app.diagrams.net"><diagram name="Modèle relationnel cible"><mxGraphModel grid="1" page="1" pageWidth="1100" pageHeight="850"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="dept" value="departments" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="30" y="60" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="users" value="user_accounts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="60" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="sessions" value="auth_sessions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="530" y="60" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="budget" value="budgets&lt;br&gt;UNIQUE département + exercice" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="30" y="220" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="request" value="purchase_requests" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="220" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="lines" value="request_lines" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="530" y="220" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="vendor" value="suppliers" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="30" y="400" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="order" value="purchase_orders&lt;br&gt;UNIQUE demande" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="400" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="receipt" value="receipts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="530" y="400" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="invoice" value="invoice_versions&lt;br&gt;Clé réservée par fournisseur" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="580" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="edge0" value="FK" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="users" target="dept"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge1" value="FK" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="sessions" target="users"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge2" value="FK" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="budget" target="dept"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge3" value="FK" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="request" target="budget"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge4" value="FK" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="lines" target="request"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge5" value="FK unique" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="order" target="request"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge6" value="FK" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="order" target="vendor"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge7" value="FK unique" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="receipt" target="order"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge8" value="FK" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="invoice" target="order"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>

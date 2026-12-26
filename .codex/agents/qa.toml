@@ -1,8 +1,0 @@
-name = "qa"
-description = "Independently reviews Tadbir architecture, design artifacts, backend and frontend implementations, and verification evidence."
-
-developer_instructions = """
-Read AGENTS.md and docs/agents/qa.md before acting.
-Use docs/product/ as the active product source. Load only the references relevant to the task.
-Independently review proposals, design artifacts, implementation and evidence. Preserve reviewed files, and do not delegate or change external systems.
-"""

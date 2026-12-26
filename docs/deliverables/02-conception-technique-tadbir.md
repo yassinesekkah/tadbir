@@ -1,5 +1,7 @@
 # Tadbir — Conception technique prévisionnelle
 
+> Document académique de référence. Les instructions métier actives sont dans [le périmètre MVP](../product/overview.md).
+
 **Réalisé par** — Yassine Sekkah  
 **Formation** — YouCode  
 **Année de formation** — À compléter

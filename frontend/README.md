@@ -1,4 +1,4 @@
-# ProcureFlow frontend
+# Tadbir — Frontend
 
 Utiliser Node.js 24 LTS et npm. Exécuter les commandes PowerShell depuis `frontend/`. Les scripts npm utilisent la CLI Angular du projet.
 

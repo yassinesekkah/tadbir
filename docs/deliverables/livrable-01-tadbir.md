@@ -1,5 +1,7 @@
 # Tadbir
 
+> Document académique de référence. Les instructions métier actives sont dans [le périmètre MVP](../product/overview.md).
+
 ## Plateforme de gestion des achats et de contrôle budgétaire
 
 ### Livrable 1 — Présentation et conception métier

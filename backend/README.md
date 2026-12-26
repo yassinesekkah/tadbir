@@ -1,6 +1,6 @@
 # Démarrer le backend localement
 
-Utiliser un JDK 17, le Maven Wrapper du projet et Docker Desktop avec le moteur démarré. PostgreSQL est exécuté dans Docker Compose sur le poste de développement. Lancer Spring Boot directement depuis IntelliJ. [Stratégie de conteneurisation](../docs/architecture/persistence.md#environnements-conteneurisation-et-migrations)
+Utiliser un JDK 17, le Maven Wrapper du projet et Docker Desktop avec le moteur démarré. PostgreSQL est exécuté dans Docker Compose sur le poste de développement. Lancer Spring Boot directement depuis IntelliJ. [Stratégie de conteneurisation](../docs/architecture/persistence.md)
 
 ## PostgreSQL
 
@@ -38,32 +38,26 @@ Le profil `prod` reçoit les mêmes noms de variables de datasource, `SPRING_PRO
 
 ## Initialiser le premier compte ADMIN
 
-Un opérateur autorisé lance `bootstrap-admin` avec le JAR du backend avant d’ouvrir le service. Utiliser le profil et la configuration de datasource et de Flyway de l’installation cible. La commande attend les migrations Flyway, effectue l’initialisation et termine le processus sans démarrer de serveur HTTP. Le lancement normal du JAR ne déclenche pas cette commande et ne lit pas son fichier de mot de passe. [Sécurité V2](../docs/architecture/security.md#premier-admin-et-récupération)
+Le premier compte `ADMIN` est créé au premier démarrage de l’application par un `ApplicationRunner` Spring Boot lorsque `APP_BOOTSTRAP_ENABLED=true` (désactivé par défaut). [Sécurité du MVP](../docs/architecture/security.md#premier-admin)
 
-1. Monter hors du dépôt un fichier secret en lecture seule dont la lecture est réservée au compte d’exécution autorisé. Son contenu exact est le mot de passe, encodé en UTF-8, non blanc et limité à 72 octets. Éviter le saut de ligne final si celui-ci ne fait pas partie du mot de passe. Fournir uniquement le chemin du fichier dans la commande.
-2. Demander à l’administrateur PostgreSQL d’appliquer `log_error_verbosity=TERSE`, `log_parameter_max_length=0` et `log_parameter_max_length_on_error=0` aux nouvelles connexions du rôle utilisé pour le bootstrap. Il peut limiter ces réglages au rôle et à la base cible avec `ALTER ROLE … IN DATABASE … SET …`. La commande refuse de poursuivre si les réglages effectifs ne protègent pas les valeurs. Garder le protocole étendu de pgJDBC et désactiver toute trace des paramètres SQL dans les outils de diagnostic externes. [Réglages par rôle PostgreSQL](https://www.postgresql.org/docs/18/sql-alterrole.html) · [Journalisation PostgreSQL](https://www.postgresql.org/docs/18/runtime-config-logging.html) · [Paramètres pgJDBC](https://jdbc.postgresql.org/documentation/use/)
-3. Depuis `backend/`, exécuter la commande avec un seul choix de département. Pour réutiliser un département, remplacer `--new-department-name=…` par `--department-id=<UUID existant>`. Le nom fourni pour une création ne sert pas à rechercher un département existant.
-
-```powershell
-java -jar target/backend-0.0.1-SNAPSHOT.jar bootstrap-admin `
-  '--username=identifiant-operateur' '--full-name=Nom complet' `
-  '--password-file=C:/chemin/prive/mot-de-passe' '--new-department-name=Administration'
-$LASTEXITCODE
-```
-
-Les options prennent la forme `--nom=valeur` et ne se répètent pas. L’option `--lock-timeout-ms` accepte un entier strictement positif et vaut `5000` par défaut. La commande annonce la création uniquement après le commit.
-
-| Code | Résultat |
+| Variable | Rôle |
 | --- | --- |
-| `0` | Création de l’ADMIN confirmée. |
-| `1` | Échec technique ou réglages de journalisation incompatibles. Si le résultat du commit est incertain, vérifier l’état durable en base avant une nouvelle tentative. |
-| `2` | Arguments ou configuration invalides, fichier secret inutilisable ou département référencé introuvable. |
-| `3` | Refus car au moins un compte existe, même inactif. |
-| `4` | Délai d’attente du verrou dépassé. |
+| `APP_BOOTSTRAP_ENABLED` | Active l’initialisation (`true`). Désactivée par défaut (`false`). |
+| `APP_BOOTSTRAP_ADMIN_USERNAME` | Identifiant du premier compte `ADMIN` (non blanc). |
+| `APP_BOOTSTRAP_ADMIN_FULL_NAME` | Nom complet du premier compte `ADMIN` (non blanc). |
+| `APP_BOOTSTRAP_ADMIN_PASSWORD` | Mot de passe initial (non blanc, 72 octets UTF-8 maximum, haché en BCrypt coût 12). |
+| `APP_BOOTSTRAP_ADMIN_DEPARTMENT_NAME` | Nom du département initial créé avec le compte (non blanc). |
 
-Après la sortie `0`, retirer le montage du secret avant d’ouvrir le service. En cas de refus ou d’échec, traiter le résultat indiqué avant de relancer manuellement la commande.
+Fonctionnement :
+- Si `APP_BOOTSTRAP_ENABLED` n’est pas à `true`, l’application démarre normalement sans lire les variables de bootstrap ni interroger la table des comptes.
+- Avant de lire les identifiants de bootstrap, l’application vérifie s’il existe déjà un compte en base. Si au moins un compte existe (même inactif), le bootstrap est ignoré et aucun compte n’est recréé ni modifié.
+- Sur une base sans compte, le département et le compte `ADMIN` actif sont créés dans une même transaction. Ni le mot de passe ni son hash BCrypt ne sont journalisés.
 
-Le verrou consultatif transactionnel sérialise les commandes qui prennent la même clé sur cette base. Il ne coordonne pas les écritures SQL directes ni tout autre chemin d’écriture qui ignore ce protocole. Garder le service fermé et éviter les écritures sur les comptes et les départements pendant l’opération. Aucun retry automatique. [Transactions V2](../docs/architecture/transactions.md#protocole-de-concurrence)
+Procédure après le premier démarrage :
+1. Vérifier dans les logs que le compte `ADMIN` initial a bien été créé.
+2. Désactiver ou retirer `APP_BOOTSTRAP_ENABLED` ainsi que `APP_BOOTSTRAP_ADMIN_PASSWORD` et les autres variables de bootstrap de l’environnement (ou de la configuration IntelliJ) avant l’exploitation normale.
+
+Limite MVP : le premier démarrage avec `APP_BOOTSTRAP_ENABLED=true` doit s’exécuter avec **une seule instance** de l’application (aucun mécanisme de verrouillage distribué ou consultatif n’est prévu dans le MVP).
 
 ## Vérifications Maven
 

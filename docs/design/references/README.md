@@ -3,7 +3,7 @@
 Les analyses suivantes restent disponibles dans le dépôt voisin
 `awesome-design-md`. Examiner leurs principes de conception pour élaborer
 une identité originale pour ProcureFlow. Pour les parcours, les permissions
-et les critères d’acceptation, suivre les [sources validées](../DESIGN.md#sources-fonctionnelles-validées).
+et les critères d’acceptation, suivre les [sources validées](../../product/overview.md).
 
 - [Notion](../../../../awesome-design-md/design-md/notion/DESIGN.md)
 - [Linear](../../../../awesome-design-md/design-md/linear.app/DESIGN.md)

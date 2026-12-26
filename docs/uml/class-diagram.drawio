@@ -1,0 +1,15 @@
+<mxfile host="app.diagrams.net"><diagram name="Vue métier MVP"><mxGraphModel grid="1" page="1" pageWidth="1100" pageHeight="850"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="budget" value="Budget&lt;br&gt;Alloué, engagé, consommé" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="30" y="60" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="request" value="Demande d’achat&lt;br&gt;Département et état" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="60" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="line" value="Ligne libre&lt;br&gt;Quantité et prix estimé" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="530" y="60" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="supplier" value="Fournisseur" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="30" y="230" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="order" value="Commande&lt;br&gt;Prix réels et montant confirmé" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="230" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="receipt" value="Réception&lt;br&gt;Conformité et résolution" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="530" y="230" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="invoice" value="Facture&lt;br&gt;Version et décision" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1"><mxGeometry x="280" y="400" width="185" height="66" as="geometry"/></mxCell>
+<mxCell id="edge0" value="Budget de référence" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="request" target="budget"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge1" value="1 à plusieurs" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="request" target="line"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge2" value="0 ou 1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="request" target="order"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge3" value="1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="order" target="supplier"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge4" value="0 ou 1" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="order" target="receipt"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="edge5" value="Versions" style="edgeStyle=orthogonalEdgeStyle;html=1;" edge="1" parent="1" source="order" target="invoice"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>

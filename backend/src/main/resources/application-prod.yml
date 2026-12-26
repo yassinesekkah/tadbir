@@ -1,0 +1,11 @@
+spring:
+  flyway:
+    url: ${spring.datasource.url}
+    user: ${SPRING_FLYWAY_USER}
+    password: ${SPRING_FLYWAY_PASSWORD}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        exclude: "*"

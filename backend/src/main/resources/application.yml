@@ -20,3 +20,7 @@ management:
   endpoint:
     health:
       show-details: never
+
+app:
+  bootstrap:
+    enabled: ${APP_BOOTSTRAP_ENABLED:false}

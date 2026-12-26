@@ -20,3 +20,11 @@ frontend/.angular/
 
 __pycache__/
 *.pyc
+
+# Local development tools
+/.agents/
+/.codex/
+/docs/agents/
+/AGENTS.md
+/.gemini/
+/.mcp.json

@@ -2,7 +2,7 @@
 
 ## Accès
 
-Un compte a un rôle et un département. Plusieurs MANAGER actifs peuvent appartenir au même département. Un compte désactivé perd immédiatement ses accès. La réactivation ne rétablit pas une ancienne session. ADMIN gère les comptes et départements. Le serveur contrôle le rôle et le périmètre dans chaque action, liste, détail, historique et document. MANAGER accède uniquement à son département. BUYER accède aux demandes approuvées et aux commandes de son périmètre, sans accès aux soldes globaux.
+Un compte a un rôle et un département. Plusieurs MANAGER actifs peuvent appartenir au même département. Un compte désactivé ne peut plus se connecter ni renouveler sa session, et ses sessions serveur sont immédiatement révoquées ; un JWT d’accès déjà émis expire au plus tard au bout de 15 minutes. La réactivation ne rétablit pas une ancienne session. ADMIN gère les comptes et départements. Le serveur contrôle le rôle et le périmètre dans chaque action, liste, détail, historique et document. MANAGER accède uniquement à son département. BUYER accède aux demandes approuvées et aux commandes de son périmètre, sans accès aux soldes globaux.
 
 ## Demande et budget
 

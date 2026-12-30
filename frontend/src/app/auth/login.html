@@ -1,0 +1,198 @@
+<div class="login-layout">
+  <aside class="showcase-panel" aria-labelledby="brand-heading">
+    <div class="showcase-inner">
+      <header class="brand-wordmark">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+            <path d="M8.5 3.5H12V15.5C12 16.9 12.9 17.5 14.3 17.5H18.5V20.5H13.8C10.4 20.5 8.5 18.6 8.5 15.2V3.5Z" />
+            <path d="M4.5 8.5H7.2V11.5H4.5V8.5ZM13.3 8.5H19.5V11.5H13.3V8.5Z" />
+          </svg>
+        </span>
+        <span class="brand-name">tadbir</span>
+      </header>
+
+      <div class="showcase-copy">
+        <h2 id="brand-heading">
+          Chaque achat d’entreprise,<br />
+          <span>tracé du besoin à la facture.</span>
+        </h2>
+        <p>
+          Demandes, enveloppes budgétaires, bons de commande et contrôle financier réunis dans un seul espace rigoureux.
+        </p>
+      </div>
+
+      <div class="product-stage" aria-hidden="true">
+        <div class="dossier-card">
+          <div class="dossier-head">
+            <div class="dossier-meta">
+              <span class="dossier-ref">DA-2026-0148</span>
+              <span class="dossier-dot"></span>
+              <span class="dossier-dept">Département Informatique</span>
+            </div>
+            <span class="status-pill status-approved">Commande confirmée</span>
+          </div>
+
+          <div class="dossier-subject">
+            <p class="dossier-title">Renouvellement postes &amp; licences annuelles</p>
+            <p class="dossier-supplier">Fournisseur · Atlas Tech SARL</p>
+          </div>
+
+          <div class="workflow-rail">
+            <div class="rail-step is-done">
+              <span class="rail-node"><span class="pi pi-check"></span></span>
+              <span class="rail-label">Demande</span>
+            </div>
+            <span class="rail-line is-done"></span>
+            <div class="rail-step is-done">
+              <span class="rail-node"><span class="pi pi-check"></span></span>
+              <span class="rail-label">Validation</span>
+            </div>
+            <span class="rail-line is-done"></span>
+            <div class="rail-step is-active">
+              <span class="rail-node"></span>
+              <span class="rail-label">Commande</span>
+            </div>
+            <span class="rail-line"></span>
+            <div class="rail-step">
+              <span class="rail-node"></span>
+              <span class="rail-label">Réception</span>
+            </div>
+            <span class="rail-line"></span>
+            <div class="rail-step">
+              <span class="rail-node"></span>
+              <span class="rail-label">Clôture</span>
+            </div>
+          </div>
+
+          <div class="dossier-lines">
+            <div class="line-row">
+              <span class="line-name">6 × Station ThinkPad P14s Gen 5</span>
+              <span class="line-amount">84 000,00 MAD</span>
+            </div>
+            <div class="line-row">
+              <span class="line-name">Suite sécurité postes — 12 mois</span>
+              <span class="line-amount">14 400,00 MAD</span>
+            </div>
+          </div>
+
+          <div class="dossier-total">
+            <span>Engagement confirmé</span>
+            <strong>98 400,00 MAD TTC</strong>
+          </div>
+        </div>
+
+        <div class="budget-card">
+          <div class="budget-head">
+            <div>
+              <p class="budget-title">Budget IT · 2026</p>
+              <p class="budget-sub">Plafond respecté · 1 600 MAD libérés</p>
+            </div>
+            <span class="budget-tag">Disponible</span>
+          </div>
+
+          <div class="budget-bar">
+            <span class="bar-consumed" style="width: 26%"></span>
+            <span class="bar-committed" style="width: 22%"></span>
+          </div>
+
+          <div class="budget-metrics">
+            <div class="metric">
+              <span class="metric-label">Alloué</span>
+              <span class="metric-value">450 000 MAD</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Engagé</span>
+              <span class="metric-value metric-accent">98 400 MAD</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Disponible</span>
+              <span class="metric-value metric-primary">236 600 MAD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="showcase-footer">
+        <span>Gestion interne des achats</span>
+        <span>·</span>
+        <span>Administration · Direction · Finance · Achats</span>
+      </footer>
+    </div>
+  </aside>
+
+  <section class="login-panel">
+    <header class="mobile-wordmark">
+      <span class="brand-mark brand-mark--compact" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" focusable="false">
+          <path d="M8.5 3.5H12V15.5C12 16.9 12.9 17.5 14.3 17.5H18.5V20.5H13.8C10.4 20.5 8.5 18.6 8.5 15.2V3.5Z" />
+          <path d="M4.5 8.5H7.2V11.5H4.5V8.5ZM13.3 8.5H19.5V11.5H13.3V8.5Z" />
+        </svg>
+      </span>
+      <span class="brand-name brand-name--compact">tadbir</span>
+    </header>
+
+    <main class="login-content">
+      <div class="login-header">
+        <h1>Connexion</h1>
+        <p class="lead">Connectez-vous à votre espace Tadbir.</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()" novalidate>
+        <div class="field">
+          <div class="floating-control">
+            <input
+              #usernameInput pInputText id="username" name="username" formControlName="username"
+              class="floating-input"
+              autocomplete="username" autocapitalize="off" spellcheck="false" placeholder=" " required
+              [attr.aria-invalid]="form.controls.username.touched && form.controls.username.invalid"
+              [attr.aria-describedby]="form.controls.username.touched && form.controls.username.invalid ? 'username-error' : null"
+            />
+            <label for="username" class="floating-label">Identifiant</label>
+          </div>
+          @if (form.controls.username.touched && form.controls.username.invalid) {
+            <small id="username-error" class="field-error">Saisissez votre identifiant.</small>
+          }
+        </div>
+
+        <div class="field">
+          <div class="floating-control password-control">
+            <input
+              #passwordInput pInputText id="password" name="password" formControlName="password"
+              class="floating-input floating-input--password"
+              [type]="showPassword() ? 'text' : 'password'"
+              autocomplete="current-password" placeholder=" " required
+              [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+              [attr.aria-describedby]="form.controls.password.touched && form.controls.password.invalid ? 'password-error' : null"
+            />
+            <label for="password" class="floating-label">Mot de passe</label>
+            <button
+              type="button" class="password-toggle"
+              [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+              [attr.aria-pressed]="showPassword()"
+              (click)="togglePassword()"
+            >
+              <span class="pi" [class.pi-eye]="!showPassword()" [class.pi-eye-slash]="showPassword()" aria-hidden="true"></span>
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <small id="password-error" class="field-error">Saisissez votre mot de passe.</small>
+          }
+        </div>
+
+        @if (error()) {
+          <p class="form-error" role="alert">{{ error() }}</p>
+        }
+
+        <button pButton class="submit" type="submit" [disabled]="busy()">
+          <span pButtonLabel>{{ busy() ? 'Connexion en cours…' : 'Se connecter' }}</span>
+        </button>
+      </form>
+
+      <div class="login-divider" aria-hidden="true"></div>
+
+      <p class="help">Un problème d’accès ? Contactez votre administrateur.</p>
+    </main>
+
+    <footer class="login-footer">© 2026 Tadbir</footer>
+  </section>
+</div>

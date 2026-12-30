@@ -1,0 +1,772 @@
+:host {
+  --auth-primary: #08695e;
+  --auth-primary-hover: #06554c;
+  --auth-primary-soft: #eaf3f0;
+  --auth-accent: #c77b40;
+  --auth-approved-bg: #effaf3;
+  --auth-approved-text: #1b6e3a;
+  --auth-approved-border: #cdebd7;
+  --auth-surface: #ffffff;
+  --auth-stage: #f4f7f6;
+  --auth-ink: #181d22;
+  --auth-muted: #5d6774;
+  --auth-border: #cdd5de;
+  --auth-border-subtle: #e3e8ec;
+  --auth-danger: #b42318;
+  --auth-danger-soft: #fef3f2;
+}
+
+.login-layout {
+  display: grid;
+  height: 100dvh;
+  overflow: hidden;
+  /* Asymmetric Facebook-style split: ~60% showcase on the left, ~40% login panel on the right */
+  grid-template-columns: minmax(0, 1.48fr) minmax(22.5rem, 40%);
+  background: var(--auth-surface);
+  color: var(--auth-ink);
+}
+
+/* ==========================================================================
+   Left Showcase Panel (~60%): Editorial Tadbir Product Stage
+   ========================================================================== */
+
+.showcase-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(1.5rem, 2.8vh, 2.5rem) clamp(2rem, 4.5vw, 4.5rem);
+  background-color: var(--auth-stage);
+  background-image:
+    linear-gradient(to right, rgba(8, 105, 94, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8, 105, 94, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+  border-right: 1px solid var(--auth-border-subtle);
+  overflow: hidden;
+}
+
+.showcase-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(0.85rem, 2vh, 1.5rem);
+  width: min(100%, 39rem);
+  height: 100%;
+  margin-inline: auto;
+}
+
+.brand-wordmark,
+.mobile-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.brand-mark {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--auth-primary);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(8, 105, 94, 0.22);
+}
+
+.brand-name {
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--auth-ink);
+}
+
+.brand-mark--compact {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 11px;
+}
+
+.brand-name--compact {
+  font-size: 1.625rem;
+}
+
+.showcase-copy {
+  max-width: 34rem;
+
+  h2 {
+    margin: 0;
+    font-size: clamp(1.55rem, 2.25vw, 2.2rem);
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+    color: var(--auth-ink);
+
+    span {
+      color: var(--auth-primary);
+    }
+  }
+
+  p {
+    margin: 0.6rem 0 0;
+    max-width: 30rem;
+    font-size: 0.925rem;
+    line-height: 1.48;
+    color: var(--auth-muted);
+  }
+}
+
+/* Authentic, tactile miniature Tadbir dossier + budget composition */
+.product-stage {
+  position: relative;
+  display: grid;
+  padding-bottom: clamp(3.5rem, 6.5vh, 4.5rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.dossier-card {
+  width: min(100%, 32.5rem);
+  padding: 1.05rem 1.25rem;
+  border: 1px solid #dbe2e6;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 20px 44px -26px rgba(15, 45, 40, 0.22);
+}
+
+.dossier-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dossier-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--auth-muted);
+}
+
+.dossier-ref {
+  font-weight: 500;
+  color: var(--auth-ink);
+  letter-spacing: 0.01em;
+}
+
+.dossier-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: #9aa5b1;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.status-approved {
+  background: var(--auth-approved-bg);
+  color: var(--auth-approved-text);
+  border: 1px solid var(--auth-approved-border);
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #2e9b56;
+  }
+}
+
+.dossier-subject {
+  margin-top: 0.65rem;
+}
+
+.dossier-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--auth-ink);
+}
+
+.dossier-supplier {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--auth-muted);
+}
+
+.workflow-rail {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 0.8rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid #eef2f4;
+  border-bottom: 1px solid #eef2f4;
+}
+
+.rail-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 0 0 auto;
+}
+
+.rail-node {
+  display: grid;
+  width: 1.375rem;
+  height: 1.375rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 1.5px solid #cfd8df;
+  background: #fff;
+  color: #fff;
+  font-size: 0.625rem;
+}
+
+.rail-step.is-done .rail-node {
+  border-color: var(--auth-primary);
+  background: var(--auth-primary);
+}
+
+.rail-step.is-active .rail-node {
+  border-color: var(--auth-primary);
+  background: var(--auth-primary-soft);
+  box-shadow: 0 0 0 3px rgba(8, 105, 94, 0.14);
+
+  &::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--auth-primary);
+  }
+}
+
+.rail-label {
+  font-size: 0.6875rem;
+  color: var(--auth-muted);
+}
+
+.rail-step.is-active .rail-label {
+  color: var(--auth-primary);
+  font-weight: 500;
+}
+
+.rail-line {
+  flex: 1 1 auto;
+  height: 1.5px;
+  margin-top: 0.65rem;
+  background: #e1e7ec;
+
+  &.is-done {
+    background: var(--auth-primary);
+  }
+}
+
+.dossier-lines {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+}
+
+.line-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.8rem;
+}
+
+.line-name {
+  color: #36414c;
+}
+
+.line-amount {
+  font-weight: 500;
+  color: var(--auth-ink);
+  white-space: nowrap;
+}
+
+.dossier-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 0.65rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed #dce3e8;
+  font-size: 0.8rem;
+  color: var(--auth-muted);
+
+  strong {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--auth-ink);
+  }
+}
+
+/* Layered budget summary card anchored bottom-right */
+.budget-card {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(86%, 22.5rem);
+  padding: 0.8rem 1.05rem;
+  border: 1px solid #d5dfe3;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow:
+    0 2px 6px rgba(16, 24, 40, 0.05),
+    0 14px 30px -18px rgba(8, 105, 94, 0.25);
+}
+
+.budget-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.budget-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--auth-ink);
+}
+
+.budget-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  color: var(--auth-muted);
+}
+
+.budget-tag {
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: var(--auth-primary-soft);
+  color: var(--auth-primary);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.budget-bar {
+  display: flex;
+  height: 6px;
+  margin-top: 0.6rem;
+  border-radius: 999px;
+  background: #e6ecea;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.bar-consumed {
+  background: var(--auth-primary);
+}
+
+.bar-committed {
+  background: var(--auth-accent);
+}
+
+.budget-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.metric {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.metric-label {
+  font-size: 0.6875rem;
+  color: var(--auth-muted);
+}
+
+.metric-value {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--auth-ink);
+  white-space: nowrap;
+}
+
+.metric-accent {
+  color: #8f4e16;
+}
+
+.metric-primary {
+  color: var(--auth-primary);
+  font-weight: 600;
+}
+
+.showcase-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--auth-muted);
+}
+
+/* ==========================================================================
+   Right Login Panel (~40%, less than half): Centered Vertically in Viewport
+   ========================================================================== */
+
+.login-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 2rem clamp(1.75rem, 4vw, 3.5rem);
+  background: var(--auth-surface);
+}
+
+.mobile-wordmark {
+  display: none;
+}
+
+.login-content {
+  width: min(100%, 24.5rem);
+  margin-inline: auto;
+  padding-block: 0;
+}
+
+.login-header {
+  margin-bottom: 1.75rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--auth-ink);
+}
+
+.lead {
+  margin: 0.45rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--auth-muted);
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+/* Facebook-style tall rounded infield floating label inputs */
+.floating-control {
+  position: relative;
+}
+
+:host ::ng-deep .floating-input.p-inputtext {
+  width: 100%;
+  height: 3.75rem;
+  padding: 1.45rem 1rem 0.45rem 1rem;
+  border: 1px solid var(--auth-border);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--auth-ink);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.35;
+  box-shadow: none;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+
+  &:hover:not(:focus):not([aria-invalid='true']) {
+    border-color: #98a6b5;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--auth-ink);
+    box-shadow: 0 0 0 1px var(--auth-ink);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--auth-danger);
+    background: #fffdfd;
+
+    &:focus {
+      border-color: var(--auth-danger);
+      box-shadow: 0 0 0 1px var(--auth-danger);
+    }
+  }
+}
+
+:host ::ng-deep .floating-input--password.p-inputtext {
+  padding-inline-end: 3.5rem;
+}
+
+.floating-label {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  transform-origin: left top;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--auth-muted);
+  pointer-events: none;
+  transition:
+    top 150ms cubic-bezier(0.2, 0, 0, 1),
+    transform 150ms cubic-bezier(0.2, 0, 0, 1),
+    color 150ms ease;
+}
+
+.floating-input:focus ~ .floating-label,
+.floating-input:not(:placeholder-shown) ~ .floating-label,
+.floating-input:-webkit-autofill ~ .floating-label {
+  top: 0.625rem;
+  transform: translateY(0) scale(0.76);
+  font-weight: 500;
+  color: var(--auth-muted);
+}
+
+.floating-input:focus ~ .floating-label {
+  color: var(--auth-primary);
+}
+
+.floating-input[aria-invalid='true'] ~ .floating-label {
+  color: var(--auth-danger);
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.625rem;
+  transform: translateY(-50%);
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--auth-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+
+  &:hover {
+    background: #f1f4f6;
+    color: var(--auth-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--auth-primary);
+    outline-offset: 2px;
+  }
+}
+
+.field-error {
+  padding-inline-start: 0.35rem;
+  font-size: 0.8125rem;
+  color: var(--auth-danger);
+}
+
+.form-error {
+  margin: 0.15rem 0 0;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid #fecdca;
+  border-radius: 12px;
+  background: var(--auth-danger-soft);
+  color: var(--auth-danger);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+:host ::ng-deep .submit.p-button {
+  width: 100%;
+  height: 3.125rem;
+  margin-top: 0.35rem;
+  justify-content: center;
+  border: 1px solid var(--auth-primary);
+  border-radius: 9999px;
+  background: var(--auth-primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 2px rgba(8, 105, 94, 0.18);
+  transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+
+  &:not(:disabled):hover {
+    border-color: var(--auth-primary-hover);
+    background: var(--auth-primary-hover);
+  }
+
+  &:not(:disabled):active {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--auth-primary);
+    outline-offset: 3px;
+  }
+}
+
+.login-divider {
+  height: 1px;
+  margin: 1.75rem 0 1.25rem;
+  background: var(--auth-border-subtle);
+}
+
+.help {
+  margin: 0;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--auth-muted);
+}
+
+.login-footer {
+  position: absolute;
+  bottom: 1.35rem;
+  inset-inline: 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #828d99;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-height: 41rem) and (min-width: 54.01rem) {
+  .login-layout {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .login-panel {
+    min-height: 100dvh;
+    padding-bottom: 3.5rem;
+  }
+}
+
+@media (max-width: 72rem) {
+  .showcase-panel {
+    padding: 1.5rem clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .product-stage {
+    padding-bottom: 4.5rem;
+  }
+
+  .budget-card {
+    width: min(92%, 21.5rem);
+  }
+}
+
+@media (max-width: 54rem) {
+  .login-layout {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  /* On mobile/tablet, put the login panel first so users immediately reach the form */
+  .login-panel {
+    order: 1;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    align-items: stretch;
+    justify-content: normal;
+    height: auto;
+    min-height: 100dvh;
+    padding: 1.5rem clamp(1.25rem, 6vw, 2.5rem);
+  }
+
+  .login-content {
+    align-self: center;
+  }
+
+  .login-footer {
+    position: static;
+  }
+
+  .mobile-wordmark {
+    display: inline-flex;
+  }
+
+  .showcase-panel {
+    order: 2;
+    height: auto;
+    border-right: 0;
+    border-top: 1px solid var(--auth-border-subtle);
+    padding: 2.25rem clamp(1.25rem, 6vw, 2.5rem);
+  }
+
+  .showcase-inner {
+    height: auto;
+  }
+
+  .brand-wordmark {
+    display: none;
+  }
+
+  .product-stage {
+    padding-bottom: 0;
+    gap: 1rem;
+  }
+
+  .dossier-card {
+    width: 100%;
+  }
+
+  .budget-card {
+    position: static;
+    width: 100%;
+  }
+}
+
+@media (max-width: 30rem) {
+  .workflow-rail {
+    gap: 0.25rem;
+  }
+
+  .rail-label {
+    font-size: 0.625rem;
+  }
+
+  .budget-metrics {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+
+  .metric {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+}

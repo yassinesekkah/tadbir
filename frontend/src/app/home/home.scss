@@ -1,19 +1,23 @@
-.home {
-  display: grid;
-  min-height: 100dvh;
-  place-items: center;
-  padding: 1rem;
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 5vw, 3rem);
+  border-bottom: 1px solid #dce4ec;
+  background: #fff;
 }
 
+.wordmark { color: #0f4c47; font-weight: 600; }
+.home { width: min(100%, 64rem); margin-inline: auto; padding: 2rem 1rem; }
+
 .panel {
-  width: min(100%, 32rem);
   padding: clamp(1rem, 5vw, 2rem);
   background: #fff;
   border: 1px solid #dce4ec;
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
 }
 
-h1 {
-  margin: 0 0 1rem;
-  font-size: clamp(1.625rem, 5vw, 2.125rem);
-}
+.role { margin: 0 0 0.5rem; color: #5c6574; font-size: 0.875rem; }
+h1 { margin: 0; font-weight: 500; font-size: clamp(1.5rem, 5vw, 2rem); }
+.error { color: #b42318; }

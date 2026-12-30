@@ -23,7 +23,7 @@ npm.cmd start
 
 Si `mkcert` est installé dans `C:\tools\mkcert` et absent du `PATH`, remplacer `mkcert` par `& "C:\tools\mkcert\mkcert.exe"` dans les commandes PowerShell.
 
-Ouvrir **https://localhost:4200**. Garder la clé et le certificat de développement dans `.certs/`, qui est ignoré par Git. Le proxy transmet les chemins relatifs `/api` et `/api/…` à Spring Boot sur `http://127.0.0.1:8080`, en conservant le chemin. La page technique et son test peuvent fonctionner sans backend. La validation du proxy avec une réponse API du projet attend le premier endpoint métier. [Proxy Angular](https://angular.dev/tools/cli/serve)
+Ouvrir **https://localhost:4200**. Garder la clé et le certificat de développement dans `.certs/`, qui est ignoré par Git. Le proxy transmet les chemins relatifs `/api` et `/api/…` à Spring Boot sur `http://127.0.0.1:8080`, en conservant le chemin. Les tests Playwright simulent les réponses d’authentification. Pour vérifier la connexion réelle, démarrer aussi le [backend local](../backend/README.md#authentification-locale) avec une clé JWT et un compte de test. [Proxy Angular](https://angular.dev/tools/cli/serve)
 
 ## Compiler et tester
 
@@ -49,4 +49,4 @@ Résultats confirmés par le propriétaire du projet sur son PC Windows.
 - Le contrôle TypeScript et le build Angular ont réussi. Angular et le thème PrimeNG Aura fonctionnent sur `https://localhost:4200` avec l’autorité locale et le certificat mkcert installés.
 - Playwright avec Chromium a réussi les deux tests **desktop et mobile** en **9,4 s**, après configuration de la confiance Node.js décrite ci-dessus.
 
-L’initialisation technique du backend et du frontend est validée localement par le propriétaire. La validation du proxy `/api` avec une réponse réelle du backend reste prévue au premier endpoint métier.
+L’initialisation technique du backend et du frontend est validée localement par le propriétaire.

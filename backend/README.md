@@ -59,6 +59,20 @@ Procédure après le premier démarrage :
 
 Limite MVP : le premier démarrage avec `APP_BOOTSTRAP_ENABLED=true` doit s’exécuter avec **une seule instance** de l’application (aucun mécanisme de verrouillage distribué ou consultatif n’est prévu dans le MVP).
 
+## Authentification locale
+
+Configurer `APP_JWT_SECRET` dans l’environnement du processus backend. Utiliser une clé Base64 de 32 octets aléatoires au minimum et la conserver hors du dépôt. Par exemple, pour le terminal PowerShell qui démarre Spring Boot :
+
+```powershell
+$jwtKeyBytes = New-Object byte[] 32
+$jwtKeyRandom = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$jwtKeyRandom.GetBytes($jwtKeyBytes)
+$jwtKeyRandom.Dispose()
+$env:APP_JWT_SECRET = [Convert]::ToBase64String($jwtKeyBytes)
+```
+
+Les valeurs par défaut de `APP_JWT_ISSUER` et `APP_JWT_AUDIENCE` sont `tadbir` et `tadbir-api`. En production, la clé est obligatoire. Sans clé dans le profil local, la santé et le bootstrap restent disponibles, et l’authentification refuse les connexions. Utiliser le [frontend HTTPS](../frontend/README.md) et son proxy pour tester les cookies sécurisés.
+
 ## Vérifications Maven
 
 ```powershell

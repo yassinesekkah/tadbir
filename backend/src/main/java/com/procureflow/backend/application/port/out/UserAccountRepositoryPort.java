@@ -13,6 +13,10 @@ public interface UserAccountRepositoryPort {
 
     Optional<UserAccount> findByUsername(String username);
 
+    Optional<UserAccount> findById(UUID id);
+
+    boolean deactivate(UUID id);
+
     /**
      * Reloads the account under a shared lock held until the caller's read-write transaction ends.
      */

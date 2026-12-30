@@ -1,11 +1,18 @@
-<main class="home">
-  <section class="panel" aria-labelledby="page-title">
-    <h1 id="page-title">ProcureFlow</h1>
-    <p-message severity="success">
-      <ng-template #icon>
-        <span class="pi pi-check-circle" aria-hidden="true"></span>
-      </ng-template>
-      Le frontend est opérationnel.
-    </p-message>
-  </section>
-</main>
+@if (actor(); as currentActor) {
+  <header class="topbar">
+    <span class="wordmark">tadbir</span>
+    <button pButton severity="secondary" type="button" [disabled]="busy()" (click)="signOut()">
+      <span pButtonLabel>{{ busy() ? 'Déconnexion en cours…' : 'Se déconnecter' }}</span>
+    </button>
+  </header>
+
+  <main class="home">
+    <section class="panel" aria-labelledby="page-title">
+      <p class="role">{{ roleLabels[currentActor.role] }}</p>
+      <h1 id="page-title">Bienvenue, {{ currentActor.fullName }}</h1>
+      @if (error()) {
+        <p role="alert" class="error">{{ error() }}</p>
+      }
+    </section>
+  </main>
+}

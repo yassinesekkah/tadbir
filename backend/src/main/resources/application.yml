@@ -22,5 +22,9 @@ management:
       show-details: never
 
 app:
+  security:
+    jwt-secret: ${APP_JWT_SECRET:}
+    jwt-issuer: ${APP_JWT_ISSUER:tadbir}
+    jwt-audience: ${APP_JWT_AUDIENCE:tadbir-api}
   bootstrap:
     enabled: ${APP_BOOTSTRAP_ENABLED:false}

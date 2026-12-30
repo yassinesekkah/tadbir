@@ -60,4 +60,18 @@ class BCryptPasswordHasherTest {
         assertFalse(asciiError.getMessage().contains(tooLongAscii));
         assertFalse(multiByteError.getMessage().contains(tooLongMultiByte));
     }
+
+    @Test
+    void shouldMatchValidPasswordAndRejectWrongBlankNullOrOver72ByteInputs() {
+        String prefix = "a".repeat(72);
+        String hash = hasher.hash(prefix);
+
+        assertTrue(hasher.matches(prefix, hash));
+        assertFalse(hasher.matches("wrong-password", hash));
+        assertFalse(hasher.matches(prefix + "x", hash));
+        assertFalse(hasher.matches("é".repeat(37), hash));
+        assertFalse(hasher.matches(null, hash));
+        assertFalse(hasher.matches("   ", hash));
+        assertFalse(hasher.matches(prefix, null));
+    }
 }

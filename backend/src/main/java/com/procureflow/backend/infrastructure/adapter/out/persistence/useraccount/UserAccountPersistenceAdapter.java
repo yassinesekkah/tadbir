@@ -51,6 +51,20 @@ public class UserAccountPersistenceAdapter implements UserAccountRepositoryPort 
         });
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<UserAccount> findById(UUID id) {
+        return repository.findById(id).map(this::toDomain);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean deactivate(UUID id) {
+        return entityManager.createQuery("update UserAccountJpaEntity account set account.active = false where account.id = :id")
+                .setParameter("id", id)
+                .executeUpdate() == 1;
+    }
+
     private UserAccount toDomain(UserAccountJpaEntity entity) {
         return new UserAccount(
                 entity.getId(), entity.getDepartmentId(), entity.getUsername(), entity.getFullName(),

@@ -9,13 +9,13 @@ En tant qu’utilisateur actif, je souhaite me connecter et me déconnecter afin
 
 - Des identifiants valides ouvrent l’espace autorisé. Un compte inactif ou des identifiants invalides sont refusés.
 - Le JWT d’accès dure au plus 15 minutes. Le renouvellement et le rechargement restaurent une session valide sans ressaisie des identifiants. La session expire au plus tard 7 jours après sa création.
-- Le logout et la désactivation rendent les anciens tokens inutilisables. Un renouvellement sans preuve CSRF est refusé. Deux renouvellements concurrents du même token produisent au plus un nouveau JWT. Le rejeu révoque la session et invalide ce JWT. Un accès direct hors périmètre est refusé.
+- Le JWT d’accès est vérifié de manière stateless par Spring Security (signature, claims et rôle sans consultation de la base). Le logout et la désactivation révoquent immédiatement la session et empêchent tout renouvellement ; un JWT déjà émis reste borné à son expiration (15 minutes au plus). Un renouvellement sans preuve CSRF est refusé. Deux renouvellements concurrents du même token produisent au plus un nouveau JWT ; le rejeu révoque la session et bloque tout renouvellement ultérieur. Un accès direct hors périmètre est refusé.
 
 ### MVP-02 — Gérer les comptes et les départements
 En tant qu’ADMIN, je souhaite gérer les départements et les comptes afin d’affecter chaque utilisateur à son périmètre.
 
 - Chaque compte a un rôle et un département. Deux MANAGER actifs peuvent appartenir au même département.
-- La désactivation coupe les accès existants. La réactivation exige une nouvelle connexion.
+- La désactivation révoque les sessions actives et bloque toute connexion ou renouvellement ; un JWT déjà émis expire au plus tard sous 15 minutes. La réactivation exige une nouvelle connexion.
 
 ## 2. Référentiels et budgets
 

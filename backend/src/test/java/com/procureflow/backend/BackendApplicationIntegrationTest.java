@@ -61,7 +61,7 @@ class BackendApplicationIntegrationTest {
                 "refresh_tokens", "user_accounts"), jdbcTemplate.queryForList("""
                 select tablename from pg_tables where schemaname = 'public' order by tablename
                 """, String.class));
-        assertEquals(List.of("1", "2"), jdbcTemplate.queryForList("""
+        assertEquals(List.of("1", "2", "3"), jdbcTemplate.queryForList("""
                 select version from flyway_schema_history where success order by installed_rank
                 """, String.class));
         assertEquals(0L, jdbcTemplate.queryForObject("""
@@ -94,13 +94,16 @@ class BackendApplicationIntegrationTest {
     }
 
     @Test
-    void permitsOnlyOneActiveManagerPerDepartment() {
+    void permitsMultipleActiveManagersPerDepartment() {
         UUID departmentId = insertDepartment();
         insertAccount(departmentId, "active.manager", "MANAGER", true);
         insertAccount(departmentId, "inactive.manager", "MANAGER", false);
         insertAccount(insertDepartment(), "another.department.manager", "MANAGER", true);
 
-        assertSqlState("23505", () -> insertAccount(departmentId, "duplicate.manager", "MANAGER", true));
+        insertAccount(departmentId, "second.active.manager", "MANAGER", true);
+        assertEquals(2L, jdbcTemplate.queryForObject("""
+                select count(*) from user_accounts where department_id = ? and role = 'MANAGER' and active
+                """, Long.class, departmentId));
     }
 
     @Test

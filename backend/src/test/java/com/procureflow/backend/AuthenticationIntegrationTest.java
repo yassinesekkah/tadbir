@@ -9,7 +9,6 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.procureflow.backend.application.port.out.AuthSessionRepositoryPort;
 import com.procureflow.backend.application.port.out.UserAccountRepositoryPort;
-import com.procureflow.backend.application.service.AccountSessionRevocation;
 import com.procureflow.backend.domain.model.Role;
 import com.procureflow.backend.infrastructure.adapter.out.security.BCryptPasswordHasher;
 import com.procureflow.backend.infrastructure.security.JwtAccessTokens;
@@ -25,6 +24,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -93,9 +93,6 @@ class AuthenticationIntegrationTest {
 
     @Autowired
     MutableClock clock;
-
-    @Autowired
-    AccountSessionRevocation accountLifecycle;
 
     @MockitoSpyBean
     AuthSessionRepositoryPort sessionRepository;
@@ -292,13 +289,15 @@ class AuthenticationIntegrationTest {
 
     @Test
     void accountDeactivationRevokesAllSessionsAndPreventsLoginAndRefreshEvenAfterReactivation() throws Exception {
+        Account admin = createAccount(Role.ADMIN, true);
         Account account = createAccount(Role.MANAGER, true);
         Csrf csrf = csrf();
+        String adminToken = access(login(admin, PASSWORD, csrf));
         HttpResponse<String> first = login(account, PASSWORD, csrf);
         HttpResponse<String> second = login(account, PASSWORD, csrf);
         assertEquals(200, first.statusCode());
         assertEquals(200, second.statusCode());
-        assertTrue(accountLifecycle.deactivate(account.id()));
+        assertEquals(204, writeProtected("POST", "/api/users/" + account.id() + "/deactivate", adminToken, null).statusCode());
         assertEquals(2L, database.queryForObject("""
                 select count(*) from auth_sessions
                 where user_account_id = ? and revoked_at is not null and revocation_reason = 'ACCOUNT_DISABLED'
@@ -308,13 +307,122 @@ class AuthenticationIntegrationTest {
         assertEquals(401, actor(access(first)).statusCode());
 
         // Reactivating the account never restores previously revoked sessions.
-        database.update("update user_accounts set active = true where id = ?", account.id());
+        assertEquals(204, writeProtected("POST", "/api/users/" + account.id() + "/activate", adminToken, null).statusCode());
         assertEquals(401, refresh(cookie(second, REFRESH_COOKIE), csrf).statusCode());
         assertEquals(200, login(account, PASSWORD, csrf).statusCode());
 
         // An already-issued stateless JWT expires at its 15-minute deadline.
         clock.advance(Duration.ofMinutes(15));
         assertEquals(401, stateless(access(first)).statusCode());
+    }
+
+    @Test
+    void adminManagesDepartmentsAndAccountsWithoutExposingCredentials() throws Exception {
+        Account admin = createAccount(Role.ADMIN, true);
+        Account manager = createAccount(Role.MANAGER, true);
+        Csrf csrf = csrf();
+        String adminToken = access(login(admin, PASSWORD, csrf));
+        String managerToken = access(login(manager, PASSWORD, csrf));
+        assertEquals(401, getProtected("/api/users", null).statusCode());
+        assertEquals(403, getProtected("/api/users/" + admin.id(), managerToken).statusCode());
+        assertEquals(403, writeProtected("POST", "/api/departments", managerToken, Map.of("name", "Denied")).statusCode());
+        assertEquals(403, writeProtected("POST", "/api/users/" + admin.id() + "/deactivate", managerToken, null).statusCode());
+
+        HttpResponse<String> createdDepartment = writeProtected("POST", "/api/departments", adminToken, Map.of("name", "Operations"));
+        assertEquals(201, createdDepartment.statusCode(), createdDepartment.body());
+        String departmentId = json.readTree(createdDepartment.body()).get("id").asText();
+        String departmentPath = "/api/departments/" + departmentId;
+        assertEquals(departmentPath, createdDepartment.headers().firstValue("location").orElseThrow());
+        assertEquals(200, writeProtected("PUT", departmentPath, adminToken, Map.of("name", "Purchasing")).statusCode());
+        assertEquals("Purchasing", json.readTree(getProtected(departmentPath, adminToken).body()).get("name").asText());
+        assertEquals(200, getProtected("/api/departments", adminToken).statusCode());
+
+        String username = "manager-" + UUID.randomUUID();
+        Map<String, String> profile = Map.of("username", username, "fullName", "Test Manager",
+                "role", "MANAGER", "departmentId", departmentId);
+        Map<String, String> credentials = new HashMap<>(profile);
+        credentials.put("password", PASSWORD);
+        HttpResponse<String> created = writeProtected("POST", "/api/users", adminToken, credentials);
+        assertEquals(201, created.statusCode(), created.body());
+        JsonNode account = json.readTree(created.body());
+        String accountId = account.get("id").asText();
+        String accountPath = "/api/users/" + accountId;
+        assertEquals(accountPath, created.headers().firstValue("location").orElseThrow());
+        assertTrue(account.get("active").asBoolean());
+        assertFalse(account.has("password"));
+        assertFalse(account.has("passwordHash"));
+        assertEquals(200, login(new Account(UUID.fromString(accountId), UUID.fromString(departmentId), username),
+                PASSWORD, csrf).statusCode());
+
+        HttpResponse<String> duplicate = writeProtected("POST", "/api/users", adminToken, credentials);
+        assertEquals(409, duplicate.statusCode(), duplicate.body());
+        assertEquals("USERNAME_ALREADY_EXISTS", json.readTree(duplicate.body()).get("code").asText());
+
+        credentials.put("username", "second-" + UUID.randomUUID());
+        assertEquals(201, writeProtected("POST", "/api/users", adminToken, credentials).statusCode());
+        assertEquals(2L, database.queryForObject("""
+                select count(*) from user_accounts where department_id = ? and role = 'MANAGER' and active
+                """, Long.class, UUID.fromString(departmentId)));
+
+        Map<String, String> revised = Map.of("username", username, "fullName", "Updated Manager",
+                "role", "BUYER", "departmentId", admin.departmentId().toString());
+        assertEquals(204, writeProtected("PUT", accountPath, adminToken, revised).statusCode());
+        JsonNode updated = json.readTree(getProtected(accountPath, adminToken).body());
+        assertEquals("BUYER", updated.get("role").asText());
+        assertEquals("Updated Manager", updated.get("fullName").asText());
+        assertEquals(admin.departmentId().toString(), updated.get("departmentId").asText());
+        assertFalse(updated.has("passwordHash"));
+        assertEquals(200, getProtected("/api/users", adminToken).statusCode());
+
+        credentials.put("departmentId", UUID.randomUUID().toString());
+        assertEquals(404, writeProtected("POST", "/api/users", adminToken, credentials).statusCode());
+        credentials.put("role", "invalid");
+        assertEquals(400, writeProtected("POST", "/api/users", adminToken, credentials).statusCode());
+    }
+
+    @Test
+    void concurrentDeactivationAndDemotionCannotRemoveTheLastActiveAdmin() throws Exception {
+        List<UUID> otherAdmins = database.query("""
+                update user_accounts set active = false where role = 'ADMIN' and active returning id
+                """, (row, index) -> row.getObject("id", UUID.class));
+        try {
+            Account first = createAccount(Role.ADMIN, true);
+            Account second = createAccount(Role.ADMIN, true);
+            Csrf csrf = csrf();
+            String adminToken = access(login(first, PASSWORD, csrf));
+            String firstPath = "/api/users/" + first.id();
+            String secondPath = "/api/users/" + second.id();
+            Map<String, String> demotion = Map.of("username", second.username(), "fullName", "Former Admin",
+                    "role", "BUYER", "departmentId", second.departmentId().toString());
+
+            HttpRequest disable = request(firstPath + "/deactivate")
+                    .header("Authorization", "Bearer " + adminToken)
+                    .POST(HttpRequest.BodyPublishers.noBody()).build();
+            HttpRequest demote = request(secondPath)
+                    .header("Authorization", "Bearer " + adminToken)
+                    .header("Content-Type", "application/json")
+                    .PUT(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(demotion))).build();
+            var disabled = client.sendAsync(disable, HttpResponse.BodyHandlers.ofString());
+            var demoted = client.sendAsync(demote, HttpResponse.BodyHandlers.ofString());
+            var responses = List.of(disabled.get(20, TimeUnit.SECONDS), demoted.get(20, TimeUnit.SECONDS));
+            assertEquals(List.of(204, 409), responses.stream().map(HttpResponse::statusCode).sorted().toList());
+            HttpResponse<String> refused = responses.stream().filter(response -> response.statusCode() == 409)
+                    .findFirst().orElseThrow();
+            assertEquals("LAST_ACTIVE_ADMIN", json.readTree(refused.body()).get("code").asText());
+            assertEquals(1L, database.queryForObject("""
+                    select count(*) from user_accounts where role = 'ADMIN' and active
+                    """, Long.class));
+
+            Account remaining = responses.get(0).statusCode() == 204 ? second : first;
+            String path = "/api/users/" + remaining.id();
+            assertEquals(409, writeProtected("POST", path + "/deactivate", adminToken, null).statusCode());
+            assertEquals(409, writeProtected("PUT", path, adminToken, Map.of("username", remaining.username(),
+                    "fullName", "Last Admin", "role", "FINANCE", "departmentId", remaining.departmentId().toString())).statusCode());
+        } finally {
+            for (UUID id : otherAdmins) {
+                database.update("update user_accounts set active = true where id = ?", id);
+            }
+        }
     }
 
     @Test
@@ -382,6 +490,16 @@ class AuthenticationIntegrationTest {
             request.header("Authorization", "Bearer " + accessToken);
         }
         return send(request.build());
+    }
+
+    private HttpResponse<String> writeProtected(String method, String path, String accessToken,
+                                                Map<String, String> body) throws Exception {
+        HttpRequest.Builder builder = request(path).header("Authorization", "Bearer " + accessToken);
+        if (body == null) {
+            return send(builder.method(method, HttpRequest.BodyPublishers.noBody()).build());
+        }
+        return send(builder.header("Content-Type", "application/json")
+                .method(method, HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build());
     }
 
     private HttpResponse<String> refresh(String token, Csrf csrf) throws Exception {

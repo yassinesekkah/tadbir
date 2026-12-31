@@ -1,6 +1,7 @@
 package com.procureflow.backend.application.port.out;
 
 import com.procureflow.backend.domain.model.UserAccount;
+import java.util.List;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -14,6 +15,16 @@ public interface UserAccountRepositoryPort {
     Optional<UserAccount> findByUsername(String username);
 
     Optional<UserAccount> findById(UUID id);
+
+    List<UserAccount> findAll();
+
+    boolean updateProfile(UserAccount profile);
+
+    void lockAdministration();
+
+    boolean hasOtherActiveAdmin(UUID accountId);
+
+    boolean activate(UUID id);
 
     boolean deactivate(UUID id);
 

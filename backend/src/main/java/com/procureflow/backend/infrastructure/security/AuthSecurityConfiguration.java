@@ -94,6 +94,11 @@ class AuthSecurityConfiguration {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/current-actor").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/users", "/api/users/{id}",
+                                "/api/departments", "/api/departments/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/users", "/api/departments",
+                                "/api/users/{id}/activate", "/api/users/{id}/deactivate").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/users/{id}", "/api/departments/{id}").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resource -> resource
                         .authenticationEntryPoint((request, response, failure) ->

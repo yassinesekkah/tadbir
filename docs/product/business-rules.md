@@ -4,6 +4,8 @@
 
 Un compte a un rôle et un département. Plusieurs MANAGER actifs peuvent appartenir au même département. Un compte désactivé ne peut plus se connecter ni renouveler sa session, et ses sessions serveur sont immédiatement révoquées ; un JWT d’accès déjà émis expire au plus tard au bout de 15 minutes. La réactivation ne rétablit pas une ancienne session. ADMIN gère les comptes et départements. Le serveur contrôle le rôle et le périmètre dans chaque action, liste, détail, historique et document. MANAGER accède uniquement à son département. BUYER accède aux demandes approuvées et aux commandes de son périmètre, sans accès aux soldes globaux.
 
+Le dernier ADMIN actif ne peut être désactivé ni changer de rôle. Ce contrôle s'applique aussi aux opérations concurrentes.
+
 ## Demande et budget
 
 Un brouillon est modifiable. La soumission exige au moins une ligne libre avec description, quantité positive et prix unitaire estimé positif. Le dossier soumis et son budget de référence sont figés. FINANCE approuve ou refuse une demande soumise. Un refus est motivé.

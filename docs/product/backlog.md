@@ -16,6 +16,7 @@ En tant qu’ADMIN, je souhaite gérer les départements et les comptes afin d�
 
 - Chaque compte a un rôle et un département. Deux MANAGER actifs peuvent appartenir au même département.
 - La désactivation révoque les sessions actives et bloque toute connexion ou renouvellement ; un JWT déjà émis expire au plus tard sous 15 minutes. La réactivation exige une nouvelle connexion.
+- La désactivation ou le changement de rôle du dernier ADMIN actif est refusé, y compris en cas d'opérations concurrentes.
 
 ## 2. Référentiels et budgets
 

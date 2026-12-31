@@ -1,0 +1,1 @@
+DROP INDEX uq_user_accounts_active_manager_per_department;
